@@ -2870,6 +2870,11 @@ max(--svh,550px)·0.5267 − 72px)` + tytuł `min(…, 7.8cqi)`
     nie zmienia, więc workflow linux nie wymagał powtórki. Po tej sesji
     wszystkie trzy moduły ruchu z `drop()` mają tę gałąź
     (`tradycja-motion` jej nie potrzebuje — przejścia CSS).
+  - Darwin (`--update-snapshots=all`): przepisane DOKŁADNIE 116 plików
+    z listy pomiaru, zero spoza niej. Przebieg kontrolny 141/142 —
+    `kompetencje-full` webkit-iphone-14 czerwony w pełnym przebiegu
+    (4506 px), zielony 3× w izolacji ⇒ flake (klasa
+    `kompetencje-full-open` 14); dopisz do listy znanych.
 
 ## Dokumentacja
 
