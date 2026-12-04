@@ -1,7 +1,8 @@
 ---
 // Strona główna (Etap 4.2) — port docs/design/export/index.html; decyzje:
 // docs/analiza-home.md. Hero z [data-navref] (Navbar 4.1 liczy z niego stan
-// „solid"), 6 zajawek, stopka 4.1. Ruch (home-motion.ts) ładowany
+// „solid"), 5 zajawek (od 2026-12 — zajawka Obsługi wcielona w Ofertę),
+// stopka 4.1. Ruch (home-motion.ts) ładowany
 // DYNAMICZNIE tylko przy motion OK; stany startowe animacji uzbraja klasa
 // html.js-motion nadawana inline PRZED paintem — bez JS / przy reduce
 // strona jest w pełni statyczna i kompletna (sections.md).
@@ -12,7 +13,6 @@ import HomeEkipa from "@/components/sections/home/HomeEkipa.astro";
 import HomeHero from "@/components/sections/home/HomeHero.astro";
 import HomeKompetencje from "@/components/sections/home/HomeKompetencje.astro";
 import HomeKontakt from "@/components/sections/home/HomeKontakt.astro";
-import HomeObsluga from "@/components/sections/home/HomeObsluga.astro";
 import HomeRealizacje from "@/components/sections/home/HomeRealizacje.astro";
 import { homeRealizacje } from "@/components/sections/home/home-realizacje-data";
 import HomeTradycja from "@/components/sections/home/HomeTradycja.astro";
@@ -24,10 +24,10 @@ import JsonLd from "@/components/seo/JsonLd.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { webSite } from "@/lib/jsonld";
 
-// Opis = lead hero (dotąd strona główna była bez description — szkielet).
+// Opis = h1 + lead hero (poprawki klienta 2026-12).
 const DESCRIPTION =
-  "Ciesielstwo i murarstwo tradycyjne, tynki wapienne, wełna drzewna. " +
-  "Prowadzimy całą inwestycję — od ekspertyzy po stan surowy zamknięty +.";
+  "Kompleksowe remonty starych domów na Dolnym Śląsku. " +
+  "Tradycyjne rzemiosło, naturalne materiały, nowoczesne rozwiązania.";
 
 // Detal realizacji otwierany PROSTO z zajawki 02 (korekta Mateusza —
 // unieważnia analiza-realizacje §2 pkt 4). Templaty i nakładka muszą stać
@@ -59,11 +59,15 @@ const jsonLd = webSite(Astro.site ?? Astro.url);
 
   <main class="home">
     <PaperBackdrop />
+    {
+      /* kolejność sekcji wg klienta (2026-12): Realizacje → Oferta (z osią
+        etapów po dawnej zajawce „Obsługa budowy") → Zespół → Tradycja →
+        Kontakt */
+    }
     <HomeHero />
-    <HomeEkipa />
     <HomeRealizacje />
     <HomeKompetencje />
-    <HomeObsluga />
+    <HomeEkipa />
     <HomeTradycja />
     <HomeKontakt />
   </main>
@@ -310,28 +314,19 @@ const jsonLd = webSite(Astro.site ?? Astro.url);
      maską + kołek; desktop: rysowanie [data-rycsb]. Maska schodzi
      z elementu po animacji (home-motion.ts — lekcja D-Q1). ═══ */
   @media (max-width: 1023.98px) {
-    /* Reveale tekstów: PRZEJŚCIA w tempie delung (korekta Mateusza —
-       eksportowe 0.68 s/10 px odbierane jako migotanie), z zachowaną
-       kaskadą czwórki nagłówkowej przez transition-delay. */
+    /* Reveale tekstów w tempie delung (korekta Mateusza — eksportowe
+       0.68 s/10 px odbierane jako migotanie), z kaskadą trójki
+       nagłówkowej; ruch liczy sections/reveal.ts. */
     html.js-motion .home [data-rev] {
       opacity: 0;
       transform: translateY(22px);
-      transition:
-        opacity 0.7s ease,
-        transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+      /* stan startowy; RUCH do `.in` prowadzi JS klatka po klatce
+         (sections/reveal.ts — przejście CSS na iOS potrafiło przeskoczyć
+         do stanu końcowego), kaskadę data-rev-d też */
     }
     html.js-motion .home [data-rev].in {
       opacity: 1;
       transform: none;
-    }
-    html.js-motion .home [data-rev][data-rev-d="1"] {
-      transition-delay: 0.09s;
-    }
-    html.js-motion .home [data-rev][data-rev-d="2"] {
-      transition-delay: 0.18s;
-    }
-    html.js-motion .home [data-rev][data-rev-d="3"] {
-      transition-delay: 0.27s;
     }
     html.js-motion .home [data-ryc] {
       -webkit-mask-repeat: no-repeat, no-repeat;

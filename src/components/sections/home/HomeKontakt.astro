@@ -18,14 +18,6 @@ import telefonM from "@/assets/telefon-rycina1-m.webp";
 import wnetrze1 from "@/assets/wnetrze-domu-ryc1.webp";
 import { CONTACT_PATH } from "@/lib/routes";
 import HomeSectionHead from "./HomeSectionHead.astro";
-
-// Tag godzin w DWÓCH członach (korekta sesji poprawek — ten sam problem
-// i to samo lekarstwo co na /kontakt/): jeden ciąg zawijał się na KAŻDEJ
-// szerokości mobilnej, a przy 430 px zrzucał do drugiego wiersza sierotę
-// „16". Na mobile człony stoją jeden pod drugim, na desktopie skleja je
-// kropka. Stałe, bo markup powtarza się w wariancie mOnly i dOnly.
-const HOURS_1 = "KONTAKT 7 DNI W TYGODNIU";
-const HOURS_2 = "BUDOWA PN–PT 8–16";
 ---
 
 <section class="sec kt">
@@ -91,23 +83,18 @@ const HOURS_2 = "BUDOWA PN–PT 8–16";
         <a class="kt-mail" data-mail href={CONTACT_PATH} hidden>
           <span data-slot>E-mail</span>
         </a>
-        <div class="kt-hours">
-          <span>{HOURS_1}</span><span class="kt-hours-sep" aria-hidden="true"
-            >&#32;·&#32;</span
-          ><span>{HOURS_2}</span>
-        </div>
       </div>
     </div>
 
     <div class="kt-txt">
-      <HomeSectionHead title="Kontakt." lead="Skontaktuj się z nami.">
-        Najlepiej zacznij od telefonu — w kilka minut ustalimy, co trzeba zrobić
-        najpierw. Jeśli wolisz pisać, napisz. Opisz z którego roku jest dom, w
-        jakiej technologii jest zbudowany i gdzie się znajduje. To pozwoli nam
-        zorientować się w sytuacji.
+      <HomeSectionHead title="Kontakt">
+        Zadzwoń lub napisz, jeśli planujesz remont starego domu. Podaj jego
+        lokalizację i krótko opisz planowane prace. Możesz również dołączyć
+        zdjęcia — pomogą nam przygotować się do rozmowy o zakresie remontu i
+        możliwościach współpracy.
       </HomeSectionHead>
       <a class="zaj-out dOnly" href={CONTACT_PATH}>
-        Napisz lub zadzwoń
+        Skontaktuj się z nami
         <svg width="15" height="10" viewBox="0 0 16 10" aria-hidden="true"
           ><path
             d="M0 5h14M10.4 1.2L14.2 5l-3.8 3.8"
@@ -149,11 +136,6 @@ const HOURS_2 = "BUDOWA PN–PT 8–16";
         <a class="kt-mail" data-mail href={CONTACT_PATH} hidden>
           <span data-slot>E-mail</span>
         </a>
-        <div class="kt-hours">
-          <span>{HOURS_1}</span><span class="kt-hours-sep" aria-hidden="true"
-            >&#32;·&#32;</span
-          ><span>{HOURS_2}</span>
-        </div>
       </div>
     </div>
   </div>
@@ -162,7 +144,7 @@ const HOURS_2 = "BUDOWA PN–PT 8–16";
   <div class="dOnly kt-area">DOLNY ŚLĄSK</div>
 
   <a class="zaj-bar kt-bar mOnly" href={CONTACT_PATH}>
-    <span>Napisz lub zadzwoń</span>
+    <span>Skontaktuj się z nami</span>
     <span class="zaj-arr" aria-hidden="true">
       <svg width="16" height="12" viewBox="0 0 16 12"
         ><path
@@ -292,26 +274,6 @@ const HOURS_2 = "BUDOWA PN–PT 8–16";
     border-bottom: 1px dashed rgba(76, 59, 43, 0.55);
     padding-bottom: 2px;
   }
-  .kt-hours {
-    font-family: var(--font-serif), serif;
-    font-weight: 500;
-    font-size: clamp(10px, 1.4vw, 11.5px);
-    letter-spacing: 0.14em;
-    color: rgba(33, 29, 24, 0.64);
-  }
-  /* Wyłączenie separatora przez :not(), nie osobną regułą — ta miałaby
-     specyficzność (0,1,0) i przegrałaby z selektorem niżej (0,1,1),
-     przez co kropka zostałaby jako trzeci wiersz (błąd złapany przy
-     bliźniaczej poprawce na /kontakt/). */
-  .kt-hours > span:not(.kt-hours-sep) {
-    /* człon nigdy nie łamie się w środku — sierota „8–16" ani „16"
-       nie może już powstać, nawet gdyby kolumna była węższa */
-    white-space: nowrap;
-    display: block;
-  }
-  .kt-hours-sep {
-    display: none;
-  }
   .kt-bar {
     margin: 0 var(--sp) 40px;
   }
@@ -427,18 +389,6 @@ const HOURS_2 = "BUDOWA PN–PT 8–16";
       border-bottom-color: rgba(245, 239, 227, 0.45);
       padding-bottom: 3px;
     }
-    .kt-panel .kt-hours {
-      margin-top: clamp(12px, 0.97vw, 18px);
-      font-size: var(--monos);
-      letter-spacing: 0.2em;
-      color: rgba(245, 239, 227, 0.72);
-    }
-    /* desktop wraca do jednego wiersza z kropką (design) */
-    .kt-hours > span:not(.kt-hours-sep),
-    .kt-hours > .kt-hours-sep {
-      display: inline;
-    }
-
     .kt-txt {
       max-width: none;
       width: var(--col-w);

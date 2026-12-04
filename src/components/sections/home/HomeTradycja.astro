@@ -1,8 +1,9 @@
 ---
-// Zajawka 05 — Tradycja i ekologia (analiza §1): wspólne trzy wiersze
-// technologii + cytat. Mobile: zdjęcie z maską pionową i parallaxem
-// [data-plx], wiersze NA zdjęciu (krem), rycina liścia jak koparka w 04;
-// desktop: prawy panel foto, wiersze w kolumnie tekstu, cytat + CTA pod
+// Zajawka Tradycja i ekologia (analiza §1). Trzy wiersze technologii
+// wypadły na życzenie klienta (2026-12) — zostały nagłówek, akapit i CTA.
+// Mobile: pas zdjęcia z parallaxem [data-plx] (dawniej pod wierszami —
+// dziś sam kadr o stałej wysokości), rycina liścia jak dawna koparka;
+// desktop: prawy panel foto, kolumna tekstu, CTA pod
 // panelem, kołek EH/A statycznie w lewym dolnym rogu (mobile'owy kołek
 // WYCIĘTY w korekcie — chowało go zdjęcie).
 import ekologia from "@/assets/ekologia-techno.webp";
@@ -15,12 +16,6 @@ import szkielet from "@/assets/szkielet-domu-ryc1.webp";
 import wnetrze2 from "@/assets/wnetrze-domu-ryc2.webp";
 import { TRADYCJA_PATH } from "@/lib/routes";
 import HomeSectionHead from "./HomeSectionHead.astro";
-
-const ROWS = [
-  { t: "Wełna drzewna i wapno", s: "ŚCIANA PRZYJMUJE I ODDAJE WILGOĆ" },
-  { t: "Materiał z drugiego życia", s: "STARA CEGŁA, BELKI, CAŁE ZRĘBY" },
-  { t: "Złącza ciesielskie", s: "DREWNIANE KOŁKI, BEZ ŚRUB" },
-];
 ---
 
 <section class="sec td">
@@ -78,29 +73,18 @@ const ROWS = [
   </div>
 
   <div class="td-txt">
-    <HomeSectionHead title="Tradycja i ekologia." lead="Dom, który oddycha.">
-      Ekologia to dla nas fizyka, nie slogan. Zamiast zamykać stary dom w
-      szczelnym termosie ze styropianu i folii, ocieplamy go wełną drzewną i
-      pokrywamy tynkiem wapiennym. Taka ściana współpracuje z wilgocią. Ratujemy
-      to, co wartościowe: starą cegłę, belki i oryginalne detale. Do budowy
-      konstrukcji używamy zarówno drewna z odzysku, jak i nowego, dopasowując
-      się do życzeń inwestora. Całość spinamy kołkami i złączami ciesielskimi.
+    <HomeSectionHead
+      title="Tradycja i ekologia"
+      lead="Naturalne materiały i jakość wykonania"
+    >
+      Dobieramy rozwiązania do konstrukcji i stanu technicznego budynku, używamy
+      naturalnych materiałów, odzyskujemy i ograniczamy wymianę elementów oraz
+      dbamy o jakość wykonania. Takie podejście pozwala zmniejszyć zużycie
+      surowców, ilość odpadów budowlanych i zakres przyszłych napraw.
     </HomeSectionHead>
-
-    {/* desktop: wiersze w kolumnie tekstu */}
-    <div class="dOnly td-rows">
-      {
-        ROWS.map((row) => (
-          <div class="td-row">
-            <span class="td-t">{row.t}</span>
-            <span class="td-s">{row.s}</span>
-          </div>
-        ))
-      }
-    </div>
   </div>
 
-  {/* mobile: zdjęcie z wierszami na kadrze */}
+  {/* mobile: pas zdjęcia */}
   <div class="mOnly td-flow">
     <div class="td-photo">
       <div class="td-mask" aria-hidden="true">
@@ -115,22 +99,12 @@ const ROWS = [
         />
         <span class="td-veil"></span>
       </div>
-      <div class="td-onimg">
-        {
-          ROWS.map((row) => (
-            <div class="td-row">
-              <span class="td-t">{row.t}</span>
-              <span class="td-s">{row.s}</span>
-            </div>
-          ))
-        }
-      </div>
     </div>
   </div>
 
   <div class="dOnly td-side">
     <a class="zaj-out" href={TRADYCJA_PATH}>
-      Zobacz, jak rozumiemy ekologię
+      Dowiedz się więcej
       <svg width="15" height="10" viewBox="0 0 16 10" aria-hidden="true"
         ><path
           d="M0 5h14M10.4 1.2L14.2 5l-3.8 3.8"
@@ -143,7 +117,7 @@ const ROWS = [
   </div>
 
   <a class="zaj-bar mOnly" href={TRADYCJA_PATH}>
-    <span>Zobacz, jak rozumiemy ekologię</span>
+    <span>Dowiedz się więcej</span>
     <span class="zaj-arr" aria-hidden="true">
       <svg width="16" height="12" viewBox="0 0 16 12"
         ><path
@@ -157,7 +131,7 @@ const ROWS = [
 </section>
 
 <style>
-  /* osadzenie 1:1 jak koparka w 04 (.ob-ryc) — rysowanie + parallax */
+  /* osadzenie 1:1 jak dawna koparka zajawki Obsługi (.ob-ryc, usunięta 2026-12) — rysowanie + parallax */
   .td-lisc {
     position: absolute;
     right: -72px;
@@ -190,9 +164,9 @@ const ROWS = [
   .td-photo {
     position: relative;
     overflow: hidden;
-    /* wysokość z TREŚCI (korekta Mateusza: odstęp tekstu od górnej
-       krawędzi kadru = taki sam jak od dolnej; eksport miał sztywne
-       clamp(300px, 42vw, 400px) i tekst dobity do dołu) */
+    /* wysokość dawniej z TREŚCI (wiersze technologii na kadrze); po ich
+       usunięciu (2026-12) — stały pas */
+    height: clamp(210px, 52vw, 320px);
   }
   .td-mask {
     position: absolute;
@@ -216,47 +190,9 @@ const ROWS = [
   .td-veil {
     position: absolute;
     inset: 0;
-    background: linear-gradient(rgba(20, 16, 11, 0.18), rgba(20, 16, 11, 0.62));
+    /* bez tekstu na kadrze — sam lekki przydymiony welon */
+    background: linear-gradient(rgba(20, 16, 11, 0.06), rgba(20, 16, 11, 0.26));
   }
-  .td-onimg {
-    position: relative;
-    width: 100%;
-    max-width: var(--smax);
-    margin-inline: auto;
-    /* symetryczny odstęp góra/dół (korekta Mateusza) */
-    padding: clamp(22px, 3vw, 30px) var(--sp);
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(10px, 1.5vw, 16px);
-  }
-  .td-onimg .td-row {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding-bottom: clamp(10px, 1.5vw, 16px);
-    border-bottom: 1px solid rgba(245, 239, 227, 0.28);
-  }
-  .td-onimg .td-row:last-child {
-    padding-bottom: 0;
-    border-bottom: none;
-  }
-  .td-t {
-    font-family: var(--font-serif), serif;
-    font-weight: 500;
-    font-size: clamp(21px, 2.95vw, 25px);
-    line-height: 1.14;
-    color: #f5efe3;
-  }
-  .td-s {
-    font-family: var(--font-mono), monospace;
-    font-weight: 500;
-    font-size: var(--monos);
-    letter-spacing: 0.12em;
-    /* design .72 na gradiencie — zostaje (AA na ciemnym tle kadru) */
-    color: rgba(245, 239, 227, 0.78);
-  }
-
   /* ════ DESKTOP ≥1024 (para: HOME_DESKTOP_MIN_PX) ════ */
   @media (min-width: 1024px) {
     .td {
@@ -321,30 +257,6 @@ const ROWS = [
       margin: 0;
       padding: max(84px, 14vh) 0 max(64px, 10vh) var(--g);
       box-sizing: content-box;
-    }
-    .td-rows {
-      display: flex;
-      flex-direction: column;
-      margin-top: clamp(8px, 0.97vw, 16px);
-    }
-    .td-rows .td-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: clamp(10px, 0.97vw, 16px) 0;
-      border-top: 1px dashed rgba(33, 29, 24, 0.3);
-    }
-    .td-rows .td-row:last-child {
-      border-bottom: 1px dashed rgba(33, 29, 24, 0.3);
-    }
-    .td-rows .td-t {
-      font-size: var(--item);
-      line-height: 1.05;
-      color: var(--ink);
-    }
-    .td-rows .td-s {
-      letter-spacing: 0.18em;
-      color: var(--accent-ink);
     }
     .td-side {
       position: absolute;

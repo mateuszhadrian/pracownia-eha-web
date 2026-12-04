@@ -14,6 +14,7 @@
 // co strona główna, stała z home-config).
 import { PAPER_BG_SPEED } from "../home/home-config";
 import { WORK_DESKTOP_MIN_PX } from "./work-config";
+import { reveal } from "../reveal";
 
 const desktopMQ = matchMedia(`(min-width: ${WORK_DESKTOP_MIN_PX}px)`);
 const qa = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -40,7 +41,8 @@ const revIO = new IntersectionObserver(
     for (const e of entries) {
       if (!e.isIntersecting && e.boundingClientRect.bottom > 0) continue;
       revIO.unobserve(e.target);
-      e.target.classList.add("in");
+      // nad ekranem (skok do kotwicy) — od ręki, bez ruchu
+      reveal(e.target as HTMLElement, !e.isIntersecting);
     }
   },
   { rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
@@ -49,7 +51,7 @@ qa("[data-rev]").forEach((el) => {
   // pierwszy ekran od razu — rootMargin -10% kazałby elementom na
   // starcie czekać z opacity 0 na pierwszy ruch palcem (wzorzec 4.2)
   if (el.getBoundingClientRect().top < window.innerHeight) {
-    el.classList.add("in");
+    reveal(el);
   } else {
     revIO.observe(el);
   }
@@ -108,11 +110,15 @@ function paint() {
   if (paperTex) paperTex.style.transform = "";
   const vh = window.innerHeight;
   const vc = vh / 2;
+  // NAJPIERW wszystkie odczyty, POTEM wszystkie zapisy (2026-12): przeplot
+  // „rect → transform → rect" wymuszał przeliczenie stylów przy KAŻDYM
+  // elemencie, w każdej klatce przewijania.
+  const moves: [HTMLElement, string][] = [];
   for (const el of rycs) {
     const r = el.getBoundingClientRect();
     if (!r.height || r.bottom < -120 || r.top > vh + 120) continue;
     const p = clamp((r.top + r.height / 2 - vc) / (vh / 2));
-    el.style.transform = `translateY(${(p * PLXR_MAX_PX).toFixed(1)}px)`;
+    moves.push([el, `translateY(${(p * PLXR_MAX_PX).toFixed(1)}px)`]);
   }
   for (const im of tiles) {
     // pozycja liczona z KADRU (rodzica), nie z przesuwanego elementu —
@@ -123,8 +129,9 @@ function paint() {
     if (!r.height || r.bottom < 0 || r.top > vh) continue;
     const prog = clamp((r.top + r.height / 2 - vc) / ((vh + r.height) / 2));
     const dy = ((-PAR * (1 + prog)) / 2).toFixed(1);
-    im.style.transform = `translate3d(0,${dy}px,0)`;
+    moves.push([im, `translate3d(0,${dy}px,0)`]);
   }
+  for (const [el, t] of moves) el.style.transform = t;
 }
 
 function tick() {

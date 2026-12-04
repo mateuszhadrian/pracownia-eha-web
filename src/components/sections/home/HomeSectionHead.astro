@@ -2,18 +2,26 @@
 // Trójka nagłówkowa sekcji strony głównej: h2 Garamond → lead italik →
 // akapit. Eyebrow mono „NN · TYTUŁ" był w eksporcie, ale wypadł na
 // życzenie klienta (sesja poprawek klienta) — razem z nim odeszły propy
-// `num`/`label`. Style klas .s-* są GLOBALNE (index.astro); komponent
-// tylko składa markup, a [data-rev] + kaskada [data-rev-d] to reveale
-// mobile (home-motion.ts za bramką js-motion; desktop statyczny).
+// `num`/`label`. Lead jest OPCJONALNY (poprawki klienta 2026-12: sekcja
+// Kontakt ma sam tytuł i akapit) — bez niego akapit przejmuje szczebel
+// kaskady revealu po h2. Style klas .s-* są GLOBALNE (index.astro);
+// komponent tylko składa markup, a [data-rev] + kaskada [data-rev-d] to
+// reveale mobile (home-motion.ts za bramką js-motion; desktop statyczny).
 interface Props {
   title: string;
-  lead: string;
+  lead?: string;
 }
 const { title, lead } = Astro.props;
 ---
 
 <div class="shead">
   <h2 class="s-title" data-rev>{title}</h2>
-  <p class="s-lead" data-rev data-rev-d="1">{lead}</p>
-  <p class="s-body" data-rev data-rev-d="2"><slot /></p>
+  {
+    lead && (
+      <p class="s-lead" data-rev data-rev-d="1">
+        {lead}
+      </p>
+    )
+  }
+  <p class="s-body" data-rev data-rev-d={lead ? "2" : "1"}><slot /></p>
 </div>

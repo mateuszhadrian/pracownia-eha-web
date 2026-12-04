@@ -97,6 +97,31 @@ body {
   color: var(--muted);
 }
 
+/* Płynność ruchu na telefonie (zgłoszenie Mateusza 2026-12: teksty
+   „wjeżdżały kawałek i skakały do ostatniej klatki"). Same teksty
+   prowadzi klatka po klatce sections/reveal.ts; reguła niżej zdejmuje
+   pracę z klatek przewijania. Parallax przestawia
+   `transform` ZDJĘĆ z JS w KAŻDEJ klatce; bez własnej warstwy
+   przeglądarka co klatkę od nowa rasteryzowała zdjęcie (z filtrem sepii)
+   — zmierzone na /oferta/: 0 z 9 kadrów [data-plx] na warstwie. Z warstwą
+   to przesunięcie gotowej bitmapy. Rasteryzacja przy przewijaniu
+   (Chromium Pixel 5, CPU×4, A/B na tym samym buildzie): /oferta/
+   864 → 312 ms, / 561 → 380, /ekipa-eha/ 779 → 346,
+   /tradycja-i-ekologia/ 730 → 123.
+   Tylko ZDJĘCIA — pomiar tego samego A/B: warstwa dla małych rycin
+   ([data-plxr], rysowane [data-ryc]) przy tej samej liczbie warstw
+   PODNOSIŁA rasteryzację (np. /ekipa-eha/ 346 → 693 ms), a tekstom
+   [data-rev] warstwa zawczasu mnożyła warstwy z nakładania (/oferta/
+   25 → 79).
+   Tylko mobile (desktop nie ma parallaxów) i tylko przy ruchu (bez
+   js-motion nikt nie rusza transformu). Kontrakt: motion-perf.spec.ts. */
+@media (max-width: 1023.98px) {
+  html.js-motion [data-plx],
+  html.js-motion [data-tilepar] {
+    will-change: transform;
+  }
+}
+
 /* Nakładki (overlay.ts): obszar przewijalny sheeta nie oddaje przewijania
    przeglądarce. Bez tego mocniejszy gest w dół na przewiniętej do góry
    treści uruchamiał na Androidzie odświeżenie strony zamiast zamknąć sheet.

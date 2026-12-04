@@ -11,3 +11,16 @@
   animation: none !important;
   transition: none !important;
 }
+
+/* Reveale tekstów [data-rev] prowadzi JS klatka po klatce
+ * (src/components/sections/reveal.ts — inline opacity/transform ponad
+ * klasą `.in`), więc `transition: none` wyżej ich nie zatrzymuje. Stan
+ * końcowy sadzamy tu wprost: odsłonięty = w pełni widoczny, jak dawniej
+ * przy przejściu CSS. Ten sam próg co reguły tras (reveale żyją tylko
+ * w układzie mobile; desktopowe [data-rev] mają własne style). */
+@media (max-width: 1023.98px) {
+  html.js-motion [data-rev].in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

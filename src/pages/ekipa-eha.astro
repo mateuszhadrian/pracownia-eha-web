@@ -2,19 +2,22 @@
 // Podstrona /ekipa-eha/ (Etap 4.4, część 1) — port docs/design/export/
 // ekipa-eha.html; decyzje: docs/analiza-ekipa.md. Hero z ciemnym
 // zdjęciem pod przezroczystym paskiem (Navbar tone="dark" — krem do
-// stanu solid), biogramy Łukasz/Maciek, płyty tytułowe sekcji, ZWIJANE
-// AKAPITY (mobile) wspólnym modułem CollapsibleText + collapsible.ts
-// (progressive enhancement jak paginacja E5 — SSR z pełnym tekstem),
-// CTA i stopka 4.1. Ruch za bramką js-motion wspólnym modułem
+// stanu solid), biogramy Łukasz/Maciek, płyty tytułowe sekcji, CTA
+// i stopka 4.1. Ruch za bramką js-motion wspólnym modułem
 // content-motion.ts (reveale/rysowanie/parallaxy/dryf tła — wzorce
 // 4.2/4.3); bez JS / przy reduce strona statyczna i kompletna.
+//
+// POPRAWKI KLIENTA 2026-12 (docs/data-from-client/Ekipa EH_A.xlsx):
+// h1 „Zespół Pracowni EHa", biogramy z tytułem-imieniem i podtytułem,
+// dwie sekcje po jednym akapicie, sekcja „Im trudniej, tym lepiej"
+// i karty pojęć usunięte. ZWIJANIE AKAPITÓW ZDJĘTE (teksty mają po 3–4
+// zdania — „Czytaj dalej" odsłaniałby dwie linijki); CollapsibleText
+// zostaje w użyciu na Ofercie i Tradycji.
 import budowlana1 from "@/assets/ekipa-budowlana1.webp";
 import budowlana2 from "@/assets/ekipa-budowlana2.webp";
 import house1 from "@/assets/dom-ryc-house1.webp";
 import house2 from "@/assets/dom-ryc-house2.webp";
 import house3 from "@/assets/dom-ryc-house3.webp";
-import house4 from "@/assets/dom-ryc-house4.webp";
-import house6 from "@/assets/dom-ryc-house6.webp";
 import house8 from "@/assets/dom-ryc-house8.webp";
 import houseOld from "@/assets/house-old1.webp";
 import kolekD from "@/assets/eha-kolek-ryc.webp";
@@ -24,13 +27,11 @@ import maciek from "@/assets/maciek2.webp";
 import onas2 from "@/assets/eha-o-nas2.webp";
 import planRyc from "@/assets/plan-ryc1.webp";
 import sufitem from "@/assets/maciek-pod-sufitem.webp";
-import technicalRyc from "@/assets/technical-ryc.webp";
 import techElems from "@/assets/technical-elements-ryc.webp";
 import warsztat from "@/assets/warsztat-ryc1.webp";
 import Footer from "@/components/Footer.astro";
 import Navbar from "@/components/navbar/Navbar.astro";
 import PaperBackdrop from "@/components/PaperBackdrop.astro";
-import CollapsibleText from "@/components/sections/CollapsibleText.astro";
 import { ui } from "@/i18n/ui";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { CONTACT_PATH } from "@/lib/routes";
@@ -61,7 +62,7 @@ import { CONTACT_PATH } from "@/lib/routes";
           src={onas2.src}
           width={onas2.width}
           height={onas2.height}
-          alt="Ekipa EHa na budowie"
+          alt="Zespół Pracowni EHa na budowie"
           loading="eager"
           fetchpriority="high"
           decoding="async"
@@ -69,7 +70,7 @@ import { CONTACT_PATH } from "@/lib/routes";
         {/* gradient czytelności kremowego paska (tone="dark") */}
         <span class="eka-hero-top" aria-hidden="true"></span>
       </div>
-      <h1>Ekipa EHa.</h1>
+      <h1>Zespół Pracowni EHa</h1>
     </header>
 
     {/* ── intro: motto + akapit wprowadzenia ── */}
@@ -106,14 +107,13 @@ import { CONTACT_PATH } from "@/lib/routes";
         decoding="async"
       />
       <div class="eka-int-in">
-        <p class="eka-motto">Dwa umysły, jedna rzemieślnicza pasja.</p>
+        <p class="eka-motto">Z zamiłowania do dawnej architektury</p>
         <p class="eka-int-p">
-          Nie jesteśmy typową firmą budowlaną. Pracownia EHa zrodziła się z
-          ucieczki przed miejskim zgiełkiem, z głębokiego szacunku do
-          historycznej tkanki architektonicznej i z fascynacji technologiami,
-          które przetrwały próbę czasu. Za naszymi realizacjami stoją dwa
-          zupełnie różne umysły – analityczny i badawczy – które połączyły siły,
-          by przywracać do życia to, co inni uznali za niemożliwe do uratowania.
+          Zainteresowanie dawną architekturą Dolnego Śląska i szacunek do
+          rzemiosła stały się podstawą naszej współpracy. Łączymy
+          specjalistyczną wiedzę o materiałach z doświadczeniem w remontach
+          historycznych budynków. Stale rozwijamy umiejętności i znajomość
+          tradycyjnych technik budowlanych.
         </p>
       </div>
     </section>
@@ -131,7 +131,10 @@ import { CONTACT_PATH } from "@/lib/routes";
       />
     </div>
 
-    {/* ── biogramy ── */}
+    {
+      /* ── biogramy: tytuł = imię, podtytuł = dawny nagłówek (poprawki
+         klienta 2026-12) ── */
+    }
     <section class="eka-bios">
       <img
         class="eka-bios-ryc dOnly"
@@ -156,7 +159,12 @@ import { CONTACT_PATH } from "@/lib/routes";
           loading="lazy"
           decoding="async"
         />
-        <h2>Od sieci korporacyjnych do konstrukcji słupowo-ryglowych</h2>
+        <div class="bio-head">
+          <h2>Łukasz</h2>
+          <p class="bio-sub">
+            Od sieci korporacyjnych do konstrukcji słupowo-ryglowych
+          </p>
+        </div>
         <figure class="bio-port">
           <span class="bio-port-ph">
             <img
@@ -169,25 +177,18 @@ import { CONTACT_PATH } from "@/lib/routes";
             />
             <span aria-hidden="true"></span>
           </span>
-          <figcaption>ŁUKASZ</figcaption>
         </figure>
-        <CollapsibleText id="bio-lukasz" collapsedMax="98px" class="bio-txt">
+        <div class="bio-txt">
           <p>
-            Łukasz spędził wiele lat za granicą, zarządzając zespołami w branży
-            IT. Z czasem jednak odkrył, że większą satysfakcję niż praca przy
-            komputerze daje mu remontowanie i renowacja budynków. Po
-            przeprowadzce w Góry Izerskie zainteresował się architekturą
-            sudecką. Remont własnego starego domu stał się początkiem wielkiej
-            przygody z tradycyjnym rzemiosłem. W Pracowni EHa na co dzień
-            przywraca budynkom ich charakter i funkcje. Najbliższe są mu prace
-            murarskie – zwłaszcza wykonywanie sklepień i ścian kamiennych –
-            które wymagają cierpliwości i precyzji. Wykorzystując swoje
-            biznesowe doświadczenie, sprawnie kieruje pracą ekip budowlanych i
-            zawsze znajduje praktyczne rozwiązania problemów. Dba przy tym o to,
-            aby zastosowane technologie były właściwe dla budynku i optymalne
-            dla inwestora.
+            Łukasz przez wiele lat zarządzał zespołami w branży IT. Z czasem
+            jednak odkrył, że większą satysfakcję niż praca przy komputerze daje
+            mu renowacja starych budynków. Swoje doświadczenie zawodowe
+            wykorzystuje do planowania harmonogramów, organizacji dostaw i
+            koordynacji ekip wykonawczych. Lubi także prace wymagające precyzji
+            i cierpliwości jak na przykład murowanie ścian kamiennych i
+            sklepień.
           </p>
-        </CollapsibleText>
+        </div>
       </article>
 
       <article class="bio bio-m">
@@ -202,7 +203,10 @@ import { CONTACT_PATH } from "@/lib/routes";
           loading="lazy"
           decoding="async"
         />
-        <h2>Geologiczna precyzja i zrozumienie materii</h2>
+        <div class="bio-head">
+          <h2>Maciek</h2>
+          <p class="bio-sub">Geologiczna precyzja i zrozumienie materii</p>
+        </div>
         <figure class="bio-port">
           <span class="bio-port-ph">
             <img
@@ -215,33 +219,23 @@ import { CONTACT_PATH } from "@/lib/routes";
             />
             <span aria-hidden="true"></span>
           </span>
-          <figcaption>MACIEK</figcaption>
         </figure>
-        <CollapsibleText id="bio-maciek" collapsedMax="98px" class="bio-txt">
+        <div class="bio-txt">
           <p>
-            Maciek to człowiek, który materię budowlaną rozumie od samych jej
-            fundamentów – dosłownie. Jako magister geologii (związany z tą
-            dziedziną nauki od 2015 roku), posiada unikalną wiedzę o kamieniu,
-            surowcach i procesach zachodzących w naturze. Jego wędrówki po
-            Dolnym Śląsku szybko przerodziły się w fascynację lokalną,
-            historyczną architekturą. Wiedza o strukturze ziemi i skał płynnie
-            przeniosła się na zrozumienie starych zapraw, zachowania murów i
-            oddziaływania wilgoci na budynek. Zgłębianie tajemnic zabytkowych
-            konstrukcji obudziło w nim również miłość do drewna – Maciek z pasji
-            jest cieślą tradycyjnym, który w swojej pracy opiera się na dawnych,
-            sprawdzonych technikach rzemieślniczych. Pracując przy renowacjach,
-            spotkał Łukasza. Szybko okazało się, że choć wywodzą się z zupełnie
-            innych światów, dzielą tę samą bezkompromisowość i pasję do starego
-            budownictwa. Połączenie sił i stworzenie Pracowni EHa było
-            naturalnym krokiem.
+            Maciek z wykształcenia jest geologiem, a z zamiłowania cieślą
+            tradycyjnym. Odpowiada za dobór materiałów i technologii. Wiedzę o
+            właściwościach kamienia i surowców wykorzystuje w pracy z
+            historycznymi murami i zaprawami. Jak nikt inny zna się na
+            ciesielstwie tradycyjnym. Projektuje i wykonuje drewniane
+            konstrukcje szkieletowe oraz zrębowe.
           </p>
-        </CollapsibleText>
+        </div>
       </article>
     </section>
 
     <div class="eka-sep mOnly" aria-hidden="true"></div>
 
-    {/* ── płyta + treść: NASZE KORZENIE ── */}
+    {/* ── płyta + treść: JAK TO SIĘ ZACZĘŁO ── */}
     <section class="eka-plate eka-plate-dzie">
       <div class="eka-plate-bg" aria-hidden="true">
         <img
@@ -256,196 +250,43 @@ import { CONTACT_PATH } from "@/lib/routes";
         <span class="eka-plate-fog"></span>
       </div>
       <div class="eka-plate-in">
-        <h2 data-rev>Dolnośląskie dziedzictwo, zachodnia szkoła rzemiosła</h2>
+        <h2 data-rev>Jak to się zaczęło?</h2>
       </div>
     </section>
 
-    <section class="eka-s1">
-      <CollapsibleText id="sec-korzenie" collapsedMax="112px" class="s-clp">
-        <p class="s1-lead">
-          Pracujemy na Dolnym Śląsku, ale technologicznie i ideowo patrzymy za
-          naszą zachodnią granicę. To właśnie tam, w Niemczech, znajduje się
-          prawdziwa kolebka technologii, z których czerpiemy najwięcej.
-          Architektura domów przysłupowych (<em>Umgebindehäuser</em>), klasyczny <em
-            >Fachwerk</em
-          > (mury pruskie i szachulcowe) czy potężne stodoły oparte na dębowych ramach,
-          to dla nas niedoścignione wzorce sztuki budowlanej.
-        </p>
-        <div class="s1-cards">
-          <div class="eka-card">
-            <p class="eka-card-k">UMGEBINDEHAUS · DOM PRZYSŁUPOWY</p>
-            <p class="eka-card-t">
-              Izba zrębowa objęta niezależną ramą słupową, która niesie piętro i
-              dach — ściany izby nie dźwigają konstrukcji.
-            </p>
-          </div>
-          <div class="eka-card">
-            <p class="eka-card-k">FACHWERK · MUR PRUSKI I SZACHULEC</p>
-            <p class="eka-card-t">
-              Szkielet w konstrukcji słupowo-ryglowej wypełniony gliną ze słomą
-              lub cegłą czerwoną.
-            </p>
-          </div>
-        </div>
-        <div class="s1-close">
-          <img
-            class="s1-kolek-m mOnly"
-            data-ryc="l"
-            src={kolekM.src}
-            width={kolekM.width}
-            height={kolekM.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <img
-            class="s1-kolek-d dOnly"
-            data-rycsb="r"
-            src={kolekD.src}
-            width={kolekD.width}
-            height={kolekD.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <p>
-            Naszym celem jest wskrzeszanie tych zachodnich tradycji i
-            przeszczepianie ich precyzji na grunt dolnośląskich renowacji.
-            Świadomie wzorujemy się na starych mistrzach ciesielstwa i
-            murarstwa. Rozumiemy, jak pracują połączenia na drewniane kołki, jak
-            zachowuje się konstrukcja przysłupowa i dlaczego historyczna
-            konstrukcja nośna wymaga najwyższej kultury technicznej, a nie
-            współczesnych dróg na skróty. Odnawiając domy w regionie, nie tylko
-            prowadzimy prace budowlane – my ratujemy kulturowy i
-            architektoniczny krajobraz tych ziem, mocno wiążąc go z jego
-            historycznymi korzeniami.
-          </p>
-        </div>
-      </CollapsibleText>
+    <section class="eka-s1 eka-txt">
+      <img
+        class="s1-kolek-m mOnly"
+        data-ryc="l"
+        src={kolekM.src}
+        width={kolekM.width}
+        height={kolekM.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        class="s1-kolek-d dOnly"
+        data-rycsb="r"
+        src={kolekD.src}
+        width={kolekD.width}
+        height={kolekD.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="eka-txt-p">
+        Maciek przez wiele lat, podczas wędrówek po Dolnym Śląsku, poznawał
+        architekturę regionu. U Łukasza punktem zwrotnym był remont własnego
+        domu na Pogórzu Izerskim. Szacunek do rzemiosła i zainteresowanie
+        dawnymi technikami budowlanymi stały się podstawą współpracy. Renowacja
+        domów przysłupowych, szachulcowych i malowniczych kamiennych zabudowań
+        to dla nas sposób na zachowanie wyjątkowego charakteru miejsca, w którym
+        żyjemy.
+      </p>
     </section>
 
-    {/* ── płyta + treść: INŻYNIERIA TRADYCJI ── */}
-    <section class="eka-trud">
-      <div class="trud-row">
-        <div class="eka-plate trud-panel">
-          <div class="eka-plate-bg" aria-hidden="true">
-            <img
-              data-plx
-              src={technicalRyc.src}
-              width={technicalRyc.width}
-              height={technicalRyc.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <span class="eka-plate-fog"></span>
-          </div>
-          <div class="eka-plate-in">
-            <h2 data-rev>Im trudniej, tym lepiej</h2>
-          </div>
-        </div>
-        {/* desktop: akapit obok panelu (mobile ma go w zwijanej treści) */}
-        <p class="trud-p1 dOnly">
-          Tam, gdzie inni wykonawcy rozkładają ręce, my widzimy przestrzeń do
-          działania. Z największą pasją podejmujemy się wyzwań, które wymagają
-          inżynieryjnego myślenia i doskonałej znajomości starych technologii.
-          Naszą wizytówką są skomplikowane prace murarskie i odtwarzanie
-          historycznych sklepień. Niezależnie od tego, czy jest to sklepienie
-          kolebkowe, żagliste, krzyżowo-żebrowe czy skomplikowane łuki okienne –
-          traktujemy to jak architektoniczną łamigłówkę. Pracujemy w starej
-          cegle rozbiórkowej, kamieniu i tradycyjnych zaprawach, przywracając
-          budynkom ich duszę.
-        </p>
-      </div>
-      <CollapsibleText
-        id="sec-trudniej"
-        collapsedMax="112px"
-        class="s-clp trud-clp"
-      >
-        <div class="trud-b1 mOnly">
-          <img
-            class="trud-ryc1"
-            data-ryc="r"
-            src={house6.src}
-            width={house6.width}
-            height={house6.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <p>
-            Tam, gdzie inni wykonawcy rozkładają ręce, my widzimy przestrzeń do
-            działania. Z największą pasją podejmujemy się wyzwań, które wymagają
-            inżynieryjnego myślenia i doskonałej znajomości starych technologii.
-            Naszą wizytówką są skomplikowane prace murarskie i odtwarzanie
-            historycznych sklepień. Niezależnie od tego, czy jest to sklepienie
-            kolebkowe, żagliste, krzyżowo-żebrowe czy skomplikowane łuki okienne
-            – traktujemy to jak architektoniczną łamigłówkę. Pracujemy w starej
-            cegle rozbiórkowej, kamieniu i tradycyjnych zaprawach, przywracając
-            budynkom ich duszę.
-          </p>
-        </div>
-        <div class="trud-b2">
-          <img
-            class="trud-ryc2 mOnly"
-            data-ryc="l"
-            data-plxr
-            src={house8.src}
-            width={house8.width}
-            height={house8.height}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <p>
-            Z równym zaangażowaniem podchodzimy do ciesielstwa. Konstrukcja
-            słupowo-ryglowa, potężne więźby dachowe i misterne detale
-            konstrukcyjne to nasza codzienność. Nie boimy się łączyć wiekowego,
-            historycznego drewna z nowym, starannie wyselekcjonowanym i
-            wysuszonym materiałem. Znamy i stosujemy tradycyjne złącza
-            ciesielskie, ponieważ wiemy, że to one gwarantują trwałość liczoną w
-            setkach lat.
-          </p>
-        </div>
-        <div class="trud-tail">
-          <div class="trud-domki" aria-hidden="true">
-            <img
-              data-ryc="l"
-              src={house8.src}
-              width={house8.width}
-              height={house8.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              data-ryc="l"
-              src={house6.src}
-              width={house6.width}
-              height={house6.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              data-ryc="l"
-              src={house4.src}
-              width={house4.width}
-              height={house4.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <p class="trud-quote">
-            „Nie jesteśmy odtwórcami – jesteśmy świadomymi technologami, dla
-            których tradycja to nauka, a nie tylko estetyka.”
-          </p>
-        </div>
-      </CollapsibleText>
-    </section>
-
-    {/* ── płyta + treść: SIEĆ MISTRZÓW ── */}
+    {/* ── płyta + treść: WIEDZA I DOŚWIADCZENIE ── */}
     <section class="eka-plate eka-plate-siec">
       <div class="eka-plate-bg" aria-hidden="true">
         <img
@@ -461,9 +302,7 @@ import { CONTACT_PATH } from "@/lib/routes";
       </div>
       <div class="eka-plate-in">
         <div class="eka-plate-t">
-          <h2 data-rev>
-            Sprawdzona sieć mistrzów i absolutny spokój inwestora
-          </h2>
+          <h2 data-rev>Wiedza o konstrukcji, doświadczenie w renowacji</h2>
         </div>
         <img
           class="siec-ryc dOnly"
@@ -477,78 +316,26 @@ import { CONTACT_PATH } from "@/lib/routes";
       </div>
     </section>
 
-    <section class="eka-s3">
-      <CollapsibleText id="sec-siec" collapsedMax="112px" class="s-clp">
-        <div class="s3-grid">
-          <p class="s3-p1">
-            EHa to my: Łukasz i Maciek. Jesteśmy trzonem i mózgiem każdej
-            operacji. Wiemy jednak, że kompleksowa renowacja starego domu to
-            skomplikowany organizm. Dlatego nie zatrudniamy przypadkowych
-            podwykonawców z ogłoszenia. Przez lata obecności na rynku
-            zbudowaliśmy wokół siebie starannie wyselekcjonowaną sieć zaufanych,
-            lokalnych rzemieślników i specjalistów. To ludzie, z którymi
-            pracowaliśmy jeszcze na długo przed założeniem naszej firmy, i za
-            których jakość ręczymy osobiście.
-          </p>
-          <div class="s3-motto">
-            <img
-              class="s3-ryc-m mOnly"
-              data-ryc="l"
-              src={techElems.src}
-              width={techElems.width}
-              height={techElems.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <p class="s3-kick">NASZ MODEL DZIAŁANIA JEST PROSTY</p>
-            <p class="s3-quote">
-              Ty przyjeżdżasz na budowę tylko po to, by cieszyć się postępami i
-              zatwierdzać detale estetyczne.
-            </p>
-          </div>
-          <div class="s3-p2w">
-            <img
-              class="s3-ryc2 mOnly"
-              data-ryc="l"
-              data-plxr
-              src={house2.src}
-              width={house2.width}
-              height={house2.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <p>
-              Cały ciężar inwestycji – od logistyki, przez koordynację prac
-              naszej zaufanej sieci rzemieślników, aż po rozwiązywanie
-              skomplikowanych problemów konstrukcyjnych – bierzemy na siebie.
-            </p>
-          </div>
-          <div class="s3-cards">
-            <div class="eka-card">
-              <p class="eka-card-k">ŁUKASZ · ŻELAZNE HARMONOGRAMY</p>
-              <p class="eka-card-t">
-                Menedżerskie doświadczenie spina logistykę i harmonogramy prac w
-                żelazne ramy.
-              </p>
-            </div>
-            <div class="eka-card">
-              <p class="eka-card-k">MACIEK · TECHNOLOGIE I MATERIAŁY</p>
-              <p class="eka-card-t">
-                Czuwa nad właściwym doborem technologii i materiałów do wieku i
-                konstrukcji domu.
-              </p>
-            </div>
-          </div>
-          <p class="s3-p3">
-            Dzięki temu, mimo skali i trudności, z jaką wiąże się odbudowa
-            wiekowego domu, nasz klient otrzymuje to, co w dzisiejszych czasach
-            najcenniejsze – całkowity spokój umysłu i poczucie pełnego
-            zaopiekowania.
-          </p>
-        </div>
-      </CollapsibleText>
+    <section class="eka-s3 eka-txt">
+      <img
+        class="s3-ryc-m mOnly"
+        data-ryc="r"
+        data-plxr
+        src={house2.src}
+        width={house2.width}
+        height={house2.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="eka-txt-p">
+        Pracując przy historycznych budynkach, korzystamy z wiedzy o
+        materiałach, tradycyjnych technikach budowlanych i bogatego
+        doświadczenia. Rozumiemy, jak pracują połączenia drewnianych elementów i
+        jak istotne jest dopasowanie nowych materiałów do zachowanej
+        konstrukcji. Stale zgłębiamy wiedzę o naturalnym budownictwie i
+        doskonalimy umiejętności.
+      </p>
     </section>
 
     {/* ── CTA nad stopką ── */}
@@ -566,8 +353,7 @@ import { CONTACT_PATH } from "@/lib/routes";
       </div>
       <span class="eka-cta-grad" aria-hidden="true"></span>
       <div class="eka-cta-in">
-        <p>Zaopiekujemy się także Twoim domem.</p>
-        <a href={CONTACT_PATH}>Porozmawiajmy o Twoim domu →</a>
+        <a href={CONTACT_PATH}>Skontaktuj się z nami →</a>
       </div>
     </section>
   </main>
@@ -767,17 +553,33 @@ import { CONTACT_PATH } from "@/lib/routes";
       "head port"
       "txt txt";
   }
-  .bio h2 {
+  .bio-head {
     grid-area: head;
     margin: 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .bio-m .bio-head {
+    text-align: right;
+  }
+  .bio h2 {
+    margin: 0;
     font-family: var(--font-serif), serif;
     font-weight: 500;
-    font-size: 21px;
-    line-height: 1.3;
+    font-size: 30px;
+    line-height: 1.1;
     color: var(--ink);
   }
-  .bio-m h2 {
-    text-align: right;
+  .bio-sub {
+    margin: 0;
+    font-family: var(--font-serif), serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 16.5px;
+    line-height: 1.3;
+    color: var(--sepia);
+    text-wrap: pretty;
   }
   .bio-port {
     grid-area: port;
@@ -785,10 +587,9 @@ import { CONTACT_PATH } from "@/lib/routes";
     background: var(--bg-card);
     border: 1px solid rgba(33, 29, 24, 0.18);
     box-shadow: 0 1px 3px rgba(33, 29, 24, 0.08);
-    padding: 7px 7px 5px;
+    padding: 7px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
   }
   .bio-m .bio-port {
     align-items: flex-end;
@@ -820,15 +621,6 @@ import { CONTACT_PATH } from "@/lib/routes";
     background: #ece8dd;
     mix-blend-mode: soft-light;
     opacity: 0.65;
-  }
-  .bio-port figcaption {
-    font-family: var(--font-mono), monospace;
-    font-weight: 500;
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    /* eksportowe .55 nie domyka AA na karcie — allowlista axe jest
-       ratchetem od pustej (testing.md), stąd .65 */
-    color: rgba(33, 29, 24, 0.65);
   }
   .bio-txt {
     grid-area: txt;
@@ -922,70 +714,22 @@ import { CONTACT_PATH } from "@/lib/routes";
     text-wrap: pretty;
   }
 
-  /* ── wspólne: zwijane bloki i karty pojęć ── */
-  .eka .s-clp,
-  .eka .bio-txt {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .eka .s-clp {
+  /* ── bloki tekstu pod płytami (poprawki klienta 2026-12: po jednym
+     akapicie, bez zwijania — teksty mają po 3–4 zdania) ── */
+  .eka-txt {
+    position: relative;
     max-width: var(--wmax);
     margin-inline: auto;
     box-sizing: border-box;
-    width: 100%;
     padding: 6px 30px 0;
   }
-  .eka .clp-body {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .eka-card {
-    border: 1px solid rgba(33, 29, 24, 0.18);
-    background: var(--bg-card);
-    box-shadow: 0 1px 3px rgba(33, 29, 24, 0.08);
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .eka-card-k {
-    margin: 0;
-    font-family: var(--font-mono), monospace;
-    font-weight: 600;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    color: var(--accent);
-  }
-  .eka-card-t {
-    margin: 0;
-    font-family: var(--font-body), sans-serif;
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: var(--faint);
-  }
-
-  /* ── s1: NASZE KORZENIE ── */
-  .eka-s1 .clp-body p,
-  .trud-clp p,
-  .s3-grid p {
+  .eka-txt-p {
+    position: relative;
     margin: 0;
     font-family: var(--font-body), sans-serif;
     font-size: 14.5px;
     line-height: 1.7;
     color: var(--muted);
-  }
-  .s1-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .s1-close {
-    position: relative;
-  }
-  .s1-close > p {
-    position: relative;
   }
   .s1-kolek-m {
     position: absolute;
@@ -999,114 +743,19 @@ import { CONTACT_PATH } from "@/lib/routes";
     opacity: 0.12;
     pointer-events: none;
   }
-
-  /* ── s2: IM TRUDNIEJ ── */
-  .eka-trud {
-    position: relative;
-  }
-  .trud-panel {
-    margin-top: 30px;
-    height: 190px;
-  }
-  .trud-panel .eka-plate-bg {
-    -webkit-mask-image: linear-gradient(#000 55%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(#000 55%, rgba(0, 0, 0, 0) 100%);
-  }
-  .trud-panel .eka-plate-bg > img {
-    object-position: 50% 22%;
-    mix-blend-mode: multiply;
-  }
-  .trud-panel .eka-plate-fog {
-    background: linear-gradient(
-      rgba(250, 247, 241, 0) 18%,
-      rgba(250, 247, 241, 0.75) 72%
-    );
-  }
-  .trud-panel .eka-plate-in {
+  .s3-ryc-m {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 10px;
-    padding: 0 30px;
-  }
-  .trud-clp {
-    padding-top: 14px;
-  }
-  .trud-b1,
-  .trud-b2,
-  .s3-p2w {
-    position: relative;
-  }
-  .trud-b1 > p,
-  .trud-b2 > p,
-  .s3-p2w > p {
-    position: relative;
-  }
-  .trud-ryc1 {
-    position: absolute;
-    right: -104px;
-    top: -20px;
-    width: 150px;
+    right: -78px;
+    top: -34px;
+    width: 128px;
     max-width: none;
     height: auto;
-    opacity: 0.28;
+    opacity: 0.22;
     mix-blend-mode: multiply;
     pointer-events: none;
   }
-  .trud-ryc2 {
-    position: absolute;
-    left: -94px;
-    top: 18px;
-    width: 132px;
-    max-width: none;
-    height: auto;
-    opacity: 0.25;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-  }
-  .trud-b2 {
-    margin-top: 4px;
-  }
-  .trud-domki {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 22px;
-    margin: 28px 0 0;
-  }
-  .trud-domki img {
-    width: auto;
-    mix-blend-mode: multiply;
-    opacity: 0.45;
-  }
-  .trud-domki img:nth-child(1) {
-    height: 54px;
-  }
-  .trud-domki img:nth-child(2) {
-    height: 64px;
-  }
-  .trud-domki img:nth-child(3) {
-    height: 54px;
-  }
-  .trud-quote {
-    margin: 30px 4px 0;
-    text-align: center;
-    font-family: var(--font-serif), serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: 19px;
-    line-height: 1.5;
-    color: var(--sepia);
-  }
-  .eka .trud-quote {
-    /* nadpisuje wspólny styl akapitów zwijanych bloków */
-    font-family: var(--font-serif), serif;
-    font-size: 19px;
-    line-height: 1.5;
-    color: var(--sepia);
-  }
 
-  /* ── s3: SIEĆ MISTRZÓW ── */
+  /* ── płyta WIEDZA I DOŚWIADCZENIE ── */
   .eka-plate-siec {
     margin-top: 34px;
   }
@@ -1118,63 +767,6 @@ import { CONTACT_PATH } from "@/lib/routes";
     padding-top: 64px;
   }
   .eka-plate-t {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .s3-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .s3-motto {
-    margin-top: 10px;
-    border-top: 1px dashed rgba(33, 29, 24, 0.3);
-    border-bottom: 1px dashed rgba(33, 29, 24, 0.3);
-    padding: 20px 4px 24px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    align-items: center;
-  }
-  .s3-ryc-m {
-    height: 42px;
-    width: auto;
-    mix-blend-mode: multiply;
-    opacity: 0.5;
-  }
-  .s3-kick {
-    margin: 0;
-    font-family: var(--font-mono), monospace;
-    font-weight: 500;
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    color: rgba(87, 101, 74, 0.95);
-  }
-  .eka .s3-quote {
-    font-family: var(--font-serif), serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: 19px;
-    line-height: 1.5;
-    color: var(--sepia);
-  }
-  .s3-p2w {
-    margin-top: 10px;
-  }
-  .s3-ryc2 {
-    position: absolute;
-    left: -82px;
-    top: 300px;
-    width: 126px;
-    max-width: none;
-    height: auto;
-    opacity: 0.2;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-  }
-  .s3-cards {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1238,15 +830,6 @@ import { CONTACT_PATH } from "@/lib/routes";
     gap: 16px;
     align-items: flex-start;
   }
-  .eka-cta-in p {
-    margin: 0;
-    font-family: var(--font-serif), serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: 20px;
-    line-height: 1.4;
-    color: #f5efe3;
-  }
   .eka-cta-in a {
     display: inline-flex;
     align-items: center;
@@ -1297,6 +880,18 @@ import { CONTACT_PATH } from "@/lib/routes";
     }
 
     /* intro: motto | akapit + rysowane ryciny */
+    /* rycina domu WYCHODZI spod wstępu pod pas zdjęcia (motyw z `main`:
+       pas zasłaniał ~31 % jej wysokości, przy 1024 px ~3 %). Krótszy wstęp
+       klienta (2026-12) chował ją głębiej (do 43 %), więc sekcja dostaje
+       podłogę dającą DOKŁADNIE wysokości z `main` (245 / 251 / 282 / 312 px
+       przy 1024 / 1280 / 1440 / 1920): top ryciny + 69 % jej wysokości
+       (0.545 = 0.79 proporcji dom-ryc-house3 × 0.69). */
+    .eka-intro {
+      min-height: max(
+        245px,
+        clamp(90px, 9vw, 144px) + clamp(200px, 19.4vw, 310px) * 0.545
+      );
+    }
     .eka-int-ryc1 {
       position: absolute;
       left: -3.4vw;
@@ -1389,13 +984,19 @@ import { CONTACT_PATH } from "@/lib/routes";
         "head head"
         "txt port";
     }
-    .bio h2 {
+    .bio-head {
       margin: 0;
       padding-bottom: clamp(16px, 1.6vw, 26px);
       border-bottom: 1px dashed rgba(33, 29, 24, 0.3);
-      font-size: calc(var(--h2) * 0.92);
-      line-height: 1.14;
-      text-wrap: pretty;
+      gap: clamp(6px, 0.6vw, 10px);
+    }
+    .bio h2 {
+      font-size: var(--h2);
+      line-height: 1.05;
+    }
+    .bio-sub {
+      font-size: var(--lead);
+      line-height: 1.3;
     }
     /* desktop bez ramki-karty portretu (eksport) */
     .bio-port {
@@ -1403,14 +1004,10 @@ import { CONTACT_PATH } from "@/lib/routes";
       border: none;
       box-shadow: none;
       padding: 0;
-      gap: 8px;
     }
     .bio-port-ph {
       width: clamp(150px, 14vw, 202px);
       height: clamp(186px, 17.4vw, 250px);
-    }
-    .bio-port figcaption {
-      font-size: var(--monos);
     }
     .bio-txt p {
       column-count: 2;
@@ -1449,159 +1046,35 @@ import { CONTACT_PATH } from "@/lib/routes";
       max-width: clamp(560px, 58vw, 880px);
     }
 
-    /* zwijane bloki: desktop = pełny tekst, układy sekcji */
-    .eka .s-clp {
-      max-width: var(--wmax);
+    /* bloki tekstu pod płytami: akapit w rozmiarze leadu */
+    .eka-txt {
       padding: clamp(38px, 3.8vw, 60px) var(--g) clamp(60px, 5.8vw, 94px);
     }
-    .eka .clp-body {
-      gap: clamp(34px, 3.4vw, 54px);
-    }
-    .eka-card {
-      padding: clamp(20px, 2vw, 32px) clamp(22px, 2.2vw, 36px);
-      gap: 10px;
-    }
-    .eka-card-k {
-      font-size: var(--mono);
-    }
-    .eka-card-t {
-      font-size: calc(var(--body) * 0.96);
-      line-height: 1.6;
-    }
-
-    /* s1 */
-    .eka-s1 .clp-body p {
-      font-size: var(--body);
-      line-height: var(--lhb);
-    }
-    .s1-lead {
+    .eka-txt-p {
       max-width: clamp(700px, 68vw, 1000px);
-      font-size: var(--lead) !important;
-      line-height: 1.6 !important;
+      font-size: var(--lead);
+      line-height: 1.6;
       text-wrap: pretty;
-    }
-    .s1-cards {
-      flex-direction: row;
-      gap: clamp(24px, 2.4vw, 38px);
-    }
-    .s1-cards .eka-card {
-      flex: 1;
-    }
-    .s1-close > p {
-      column-count: 2;
-      column-gap: clamp(40px, 4.2vw, 68px);
-      text-align: justify;
-      hyphens: auto;
     }
     .s1-kolek-d {
       position: absolute;
-      right: -2vw;
+      /* w całości w sekcji (2026-12): po skróceniu tekstu sekcja jest
+         niższa od kołka (262–338 vs 293–449 px) — wystawał w górę i w dół
+         pod sąsiednią płytę, a `right: -2vw` ucinał go o krawędź ekranu.
+         Wysokość z sekcji, sufit = dawny rozmiar (0.863 = proporcja
+         eha-kolek-ryc), odsunięcie od prawej krawędzi. */
+      right: calc(var(--g) * 0.5);
       top: 50%;
       transform: translateY(-50%);
-      width: clamp(340px, 32.5vw, 520px);
+      width: auto;
       max-width: none;
-      height: auto;
+      height: min(
+        clamp(340px, 32.5vw, 520px) * 0.863,
+        100% - 2 * clamp(12px, 1.2vw, 20px)
+      );
       mix-blend-mode: multiply;
       opacity: 0.14;
       pointer-events: none;
-    }
-
-    /* s2: panel z lewej + akapit obok, reszta niżej */
-    .trud-row {
-      display: flex;
-      align-items: stretch;
-      gap: clamp(44px, 4.6vw, 74px);
-      padding: 0 var(--g) 0 0;
-      max-width: var(--wmax);
-      margin-inline: auto;
-      box-sizing: border-box;
-    }
-    .trud-panel {
-      margin-top: 0;
-      flex: none;
-      width: clamp(560px, 56vw, 880px);
-      height: clamp(400px, 57vh, 520px);
-    }
-    .trud-panel .eka-plate-bg {
-      -webkit-mask-image: linear-gradient(
-        90deg,
-        #000 74%,
-        rgba(0, 0, 0, 0) 100%
-      );
-      mask-image: linear-gradient(90deg, #000 74%, rgba(0, 0, 0, 0) 100%);
-    }
-    .trud-panel .eka-plate-bg > img {
-      object-position: 38% 30%;
-    }
-    .trud-panel .eka-plate-fog {
-      background: linear-gradient(
-        rgba(250, 247, 241, 0.12) 10%,
-        rgba(250, 247, 241, 0.72) 80%
-      );
-    }
-    .trud-panel .eka-plate-in {
-      left: var(--g);
-      right: clamp(40px, 4vw, 64px);
-      bottom: clamp(34px, 3.4vw, 54px);
-      padding: 0;
-      gap: clamp(12px, 1.1vw, 18px);
-    }
-    .trud-p1 {
-      margin: 0;
-      flex: 1;
-      align-self: flex-end;
-      padding-bottom: clamp(34px, 3.4vw, 54px);
-      font-family: var(--font-body), sans-serif;
-      font-size: var(--body);
-      line-height: var(--lhb);
-      color: var(--muted);
-      text-align: justify;
-      hyphens: auto;
-    }
-    .trud-clp {
-      padding-top: clamp(40px, 4vw, 64px);
-    }
-    .trud-clp p {
-      font-size: var(--body);
-      line-height: var(--lhb);
-    }
-    .trud-b2 {
-      margin-top: 0;
-      border-top: 1px dashed rgba(33, 29, 24, 0.3);
-      padding-top: clamp(34px, 3.4vw, 54px);
-    }
-    .trud-b2 > p {
-      column-count: 2;
-      column-gap: clamp(40px, 4.2vw, 68px);
-      text-align: justify;
-      hyphens: auto;
-    }
-    .trud-tail {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: clamp(40px, 4vw, 64px);
-    }
-    .trud-domki {
-      margin: 0;
-      justify-content: flex-start;
-      gap: clamp(30px, 3vw, 48px);
-    }
-    .trud-domki img:nth-child(1),
-    .trud-domki img:nth-child(3) {
-      height: clamp(84px, 8.6vw, 138px);
-    }
-    .trud-domki img:nth-child(2) {
-      height: clamp(100px, 10.2vw, 164px);
-    }
-    .eka .trud-quote {
-      margin: 0;
-      flex: none;
-      width: clamp(420px, 44vw, 700px);
-      font-size: calc(var(--lead) * 1.06);
-      line-height: 1.35;
-      text-align: right;
-      text-wrap: pretty;
     }
 
     /* s3 */
@@ -1632,75 +1105,6 @@ import { CONTACT_PATH } from "@/lib/routes";
       height: clamp(56px, 5.8vw, 92px);
       width: auto;
     }
-    .s3-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      column-gap: clamp(44px, 4.6vw, 74px);
-      row-gap: clamp(34px, 3.4vw, 54px);
-    }
-    .s3-grid p {
-      font-size: var(--body);
-      line-height: var(--lhb);
-    }
-    .s3-p1 {
-      grid-column: 1;
-      grid-row: 1;
-      text-align: justify;
-      hyphens: auto;
-    }
-    .s3-p2w {
-      grid-column: 2;
-      grid-row: 1;
-      margin-top: 0;
-    }
-    .s3-p2w > p {
-      text-align: justify;
-      hyphens: auto;
-    }
-    .s3-motto {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      margin-top: 0;
-      padding: clamp(26px, 2.6vw, 42px) 0;
-      text-align: left;
-      align-items: flex-start;
-      gap: clamp(10px, 1vw, 16px);
-    }
-    .s3-kick {
-      font-size: var(--monos);
-    }
-    .eka .s3-quote {
-      max-width: clamp(760px, 74vw, 1120px);
-      font-size: calc(var(--lead) * 1.12) !important;
-      line-height: 1.35 !important;
-      text-wrap: pretty;
-    }
-    .s3-cards {
-      grid-column: 1 / -1;
-      grid-row: 3;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(20px, 2vw, 32px);
-    }
-    .s3-cards .eka-card {
-      padding: clamp(18px, 1.8vw, 28px) clamp(20px, 2vw, 32px);
-      gap: clamp(7px, 0.7vw, 11px);
-    }
-    .s3-cards .eka-card-k {
-      font-size: var(--monos);
-    }
-    .s3-cards .eka-card-t {
-      font-size: calc(var(--body) * 0.92);
-      line-height: 1.55;
-    }
-    .s3-p3 {
-      grid-column: 1 / -1;
-      grid-row: 4;
-      max-width: clamp(760px, 74vw, 1120px);
-      text-align: justify;
-      hyphens: auto;
-    }
-
     /* CTA */
     .eka-cta {
       margin-top: 0;
@@ -1736,12 +1140,6 @@ import { CONTACT_PATH } from "@/lib/routes";
       padding: 0 var(--g);
       gap: clamp(18px, 1.8vw, 28px);
     }
-    .eka-cta-in p {
-      max-width: clamp(520px, 52vw, 820px);
-      font-size: calc(var(--lead) * 1.34);
-      line-height: 1.35;
-      text-wrap: pretty;
-    }
     .eka-cta-in a {
       font-size: var(--body);
       padding: clamp(14px, 1.4vw, 22px) clamp(26px, 2.6vw, 42px);
@@ -1757,16 +1155,13 @@ import { CONTACT_PATH } from "@/lib/routes";
     html.js-motion .eka [data-rev] {
       opacity: 0;
       transform: translateY(22px);
-      transition:
-        opacity 0.7s ease,
-        transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+      /* stan startowy; RUCH do `.in` prowadzi JS klatka po klatce
+         (sections/reveal.ts — przejście CSS na iOS potrafiło przeskoczyć
+         do stanu końcowego), kaskadę data-rev-d też */
     }
     html.js-motion .eka [data-rev].in {
       opacity: 1;
       transform: none;
-    }
-    html.js-motion .eka [data-rev][data-rev-d="1"] {
-      transition-delay: 0.09s;
     }
     html.js-motion .eka [data-ryc] {
       -webkit-mask-repeat: no-repeat, no-repeat;
@@ -1803,13 +1198,6 @@ import { CONTACT_PATH } from "@/lib/routes";
     }
     html.js-motion .eka [data-ryc="r"].in {
       animation: ekaRycR 2.8s cubic-bezier(0.3, 0.05, 0.25, 1) both;
-    }
-    /* kaskada rzędu domków (eksport: delaye 0/.35/.7 s) */
-    html.js-motion .eka .trud-domki img:nth-child(2)[data-ryc].in {
-      animation-delay: 0.35s;
-    }
-    html.js-motion .eka .trud-domki img:nth-child(3)[data-ryc].in {
-      animation-delay: 0.7s;
     }
   }
   @media (min-width: 1024px) {
@@ -1913,13 +1301,6 @@ import { CONTACT_PATH } from "@/lib/routes";
 </style>
 
 <script>
-  // Zwijane akapity — funkcja, nie dekoracja: ładowane ZAWSZE (działa
-  // też przy prefers-reduced-motion). SSR ma pełny tekst, initCollapsibles
-  // uzbraja przyciski i zwija (progressive enhancement jak paginacja E5).
-  import { initCollapsibles } from "@/components/sections/collapsible";
-
-  initCollapsibles();
-
   // Ruch — dynamicznie, tylko przy motion OK (sections.md).
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     import("@/components/sections/content-motion");

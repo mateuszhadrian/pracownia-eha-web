@@ -1,0 +1,5 @@
+# Cloudflare Pages — przekierowania stałe.
+# Oferta = dawne „Kompetencje i technologie" (poprawki klienta 2026-12):
+# stare linki i wyniki wyszukiwania lądują na nowym adresie.
+/kompetencje-i-technologie /oferta/ 301
+/kompetencje-i-technologie/ /oferta/ 301

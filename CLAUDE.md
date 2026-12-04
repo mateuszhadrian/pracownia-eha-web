@@ -41,8 +41,10 @@ zostają, widoki budowane od nowa wg `docs/design/` — patrz
 ## Mapa projektu (czym eha różni się od szablonu delung)
 
 - **8 tras** + strona 404 (`src/pages/404.astro`, noindex, poza sitemapą) (`src/lib/routes.ts`): `/`, `/ekipa-eha/`,
-  `/kompetencje-i-technologie/`, `/tradycja-i-ekologia/`, `/realizacje/`,
-  `/obsluga-budowy/`, `/kontakt/`, `/polityka-prywatnosci/`
+  `/oferta/` (do 2026-12 `/kompetencje-i-technologie/` — stary adres = 301
+  w `public/_redirects`, JEDYNE przekierowanie w serwisie),
+  `/tradycja-i-ekologia/`, `/realizacje/`, `/obsluga-budowy/` (bez linków
+  wewnętrznych od 2026-12), `/kontakt/`, `/polityka-prywatnosci/`
   - **podstrona KAŻDEJ realizacji** `/realizacje/<nazwa-pliku>/` (stały
     link do udostępniania, od 2026-11-02 — `docs/analiza-linki-realizacji.md`). Mobile 1:1
     desktop — ŻADNYCH redirectów. Breakpoint projektu: **1024 px**;
@@ -2811,6 +2813,49 @@ max(--svh,550px)·0.5267 − 72px)` + tytuł `min(…, 7.8cqi)`
   pokazuje trafienie („paczek z cache: N" > 0 i krótki krok instalacji).
   `prod-smoke.yml` ma ten sam krok instalacji BEZ cache i bez limitu —
   nietknięty.
+
+- **Teksty klienta: Zespół / Oferta / strona główna + płynne reveale —
+  WYKONANE** (2026-12-03, branch `feat/teksty-klienta-oferta`; arkusze
+  klienta w `docs/data-from-client/*.xlsx` — NIE commitowane, repo jest
+  publiczne).
+  - „Ekipa EHa" → **„Zespół"** (adres `/ekipa-eha/` bez zmian),
+    „Kompetencje i technologie" → **„Oferta"** pod **`/oferta/`**; stary
+    adres = 301 w `public/_redirects` (jedyne przekierowanie serwisu;
+    kontrakt `tests/unit/redirects.test.ts`, na deployu — `smoke.spec.ts`;
+    lokalny `astro preview` przekierowań NIE wykonuje, więc ten smoke jest
+    lokalnie czerwony z definicji). Zajawka „Obsługa budowy" zniknęła ze
+    strony głównej (`HomeObsluga.astro` skasowany) — `/obsluga-budowy/`
+    żyje bez linków wewnętrznych, na życzenie klienta. Spec wizualny
+    `/oferta/` i jego zrzuty CELOWO zostały pod nazwą `kompetencje-*`.
+  - Kafle/tytuły zajawki Oferty na `/` linkują do sekcji `/oferta/#…`
+    (`src/lib/oferta.ts` = jedno źródło id i tytułów; `hash-anchor.ts`
+    dociąga skok po zwinięciu akapitów i fontach — Safari nie ma scroll
+    anchoring).
+  - **Reveale tekstów `[data-rev]` prowadzi JS klatka po klatce**
+    (`src/components/sections/reveal.ts`; zasady w `sections.md`).
+    Diagnoza z nagrania ekranu iPhone'a (703 klatki): na `/` nagłówek
+    „Oferta" przechodził 0 → 100 % w JEDNEJ klatce ~60 ms po wyzwalaczu,
+    podczas gdy te same reguły CSS w sekcjach obok grały płynnie;
+    pierwsza poprawka (`--rev-lead` = opóźnienie startu przejścia CSS)
+    NIE wystarczyła i została usunięta. Do tego `will-change` wyłącznie
+    na zdjęciach z parallaxem + pętle parallaxu „najpierw odczyty, potem
+    zapisy". `freeze.css` dostał regułę stanu końcowego `.in`. Kontrakt
+    `tests/e2e/motion-perf.spec.ts` (m.in. zacięcie 1 s w chwili startu).
+    Rysowany diagram `/tradycja-i-ekologia/` (`tradycja-motion.ts`) dalej
+    na przejściach CSS — kandydat, gdyby klient zgłosił skok.
+  - Bramki 2026-12-03: format/lint/typecheck/unit 135/e2e 970 passed —
+    7 czerwonych to wyłącznie smoke produkcyjne (301 + `/api/kontakt`).
+  - **ZASIĘG BASELINE'ÓW (próg zerowy, darwin): 116 ze 142 zrzutów na
+    KAŻDEJ trasie** — menu („Zespół", „Oferta") siedzi w pasku i stopce
+    każdej strony, a treść `/`, `/ekipa-eha/`, `/oferta/` zmieniła się
+    w całości (`*-full` z innym wymiarem dokumentu). Przy dzisiejszych
+    progach **83 czerwone + 33 „zielone, ale nieaktualne"** (stare etykiety
+    menu pod progiem: `kontakt-top` desktop ~900 px, `*-full` tras bez
+    zmian treści 1–4 tys. px, `work-detail-*` 1920 20 px — pasek widoczny
+    przez zasłonę); bez zmian 26 (mobilne `*-top` i zrzuty detalu
+    — pasek mobile nie ma etykiet menu). Stąd regeneracja **`mode=all` dla całego
+    `tests/visual`** (linux workflow → darwin `--update-snapshots=all`
+    na końcu); zrzuty bez zmian przepisują się do identycznych bajtów.
 
 ## Dokumentacja
 

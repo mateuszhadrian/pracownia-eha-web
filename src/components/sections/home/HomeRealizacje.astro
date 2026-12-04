@@ -1,5 +1,5 @@
 ---
-// Zajawka 02 — Realizacje (analiza §2 H1): treść CZYTA KOLEKCJĘ CMS —
+// Zajawka Realizacje (od 2026-12 pierwsza pod hero) (analiza §2 H1): treść CZYTA KOLEKCJĘ CMS —
 // pierwsze HOME_REALIZACJE_MAX wpisów po `order` (kafel = pierwsza pozycja
 // galerii przez viewProject; okładki przez imgAt — R2 + Cloudflare Image
 // Transformations, na dev/preview znany 404). Mobile: karuzela kart 4:5 +
@@ -81,13 +81,12 @@ const DESKTOP_CARDS = [
 
   <div class="re-txt">
     <HomeSectionHead
-      title="Realizacje."
-      lead="Nie jesteśmy odtwórcami — jesteśmy technologami tradycji."
+      title="Nasze realizacje"
+      lead="Prace remontowo-konstrukcyjne na Dolnym Śląsku"
     >
-      Każda realizacja zaczyna się od rozpoznania, z czego dom naprawdę jest
-      zbudowany — jakiego drewna, jakiej zaprawy, jakiego gruntu. Dopiero potem
-      dobieramy technologię: ciesielskie złącza, tynk wapienny, wełnę drzewną.
-      Poniżej domy, przy których pracowaliśmy na Dolnym Śląsku.
+      Łączymy tradycyjne rzemiosło z nowoczesnymi rozwiązaniami. Wykonujemy
+      prace remontowo-konstrukcyjne oraz inwestycje wymagające kompleksowej
+      koordynacji. Zobacz nasze realizacje i zakres prac.
     </HomeSectionHead>
     <a class="zaj-out dOnly" href={WORK_INDEX_PATH}>
       Zobacz wszystkie realizacje
@@ -238,7 +237,16 @@ const DESKTOP_CARDS = [
     width: 100%;
     max-width: var(--smax);
     margin-inline: auto;
-    padding: 74px var(--sp) 0;
+    /* Górny odstęp 106 px zamiast 74 px wspólnych dla zajawek — Realizacje
+       stoją od 2026-12 TUŻ POD HERO (kolejność sekcji wg klienta), a ryciny
+       hero mobile są kotwiczone do DOŁU hero i celowo zeń wystają
+       (`.hr-m2` bottom −92 px, `.hr-m3` −70 px). Wartość i pomiar
+       przeniesione 1:1 z zajawki Zespołu, która stała tu wcześniej (sesja
+       poprawek przed Etapem 6: najgorszy przypadek przez cały przejazd
+       scrolla hr-m2 −25 px, hr-m3 −2 px; +32 px zostawia powietrze pod
+       najniższą ryciną). Kontrakt: home.spec.ts „ryciny hero nie
+       nachodzą…". Desktop: reguła ≥1024 nadpisuje padding. */
+    padding: 106px var(--sp) 0;
     box-sizing: border-box;
   }
   .re-roll {

@@ -1,9 +1,10 @@
 ---
 // Stopka `ft` wg designów eha (Etap 4.1, docs/analiza-chrome.md §1):
 // ciemny atrament #211D18 / krem #F5EFE3, desktop = lewe pasmo brandowe
-// + 3 kolumny (O NAS / OFERTA / KONTAKT), mobile = tabela etykieta/wartość
-// z kreskowanymi separatorami (etykieta drugiej kolumny w mobile: STRONY —
-// tak w eksporcie). Wchodzi na WSZYSTKICH 8 trasach, także /realizacje/
+// + 3 kolumny (O NAS / STRONY / KONTAKT), mobile = tabela etykieta/wartość
+// z kreskowanymi separatorami. Etykieta drugiej kolumny = STRONY na obu
+// progach (do 2026-12 desktop miał OFERTA, mobile STRONY jak w eksporcie —
+// po zmianie nazwy podstrony na „Oferta" dubel byłby mylący). Wchodzi na WSZYSTKICH 8 trasach, także /realizacje/
 // (brak w eksporcie = niedoróbka, E14). Tel/mail przez sloty antyscrapingowe
 // (lib/contact-details, D-CH5). Korekta Mateusza 4.2: przycisk „NA GÓRĘ ↑"
 // WYCIĘTY, a linia „Realizacja: hadrianm" przeszła na jego miejsce
@@ -43,10 +44,14 @@ import koparka from "@/assets/koparka-rycina1.webp";
           /* bez „CAŁA POLSKA" (korekta Mateusza 4.2 — klient obsługuje
              okolice Jeleniej Góry, ok. godzina drogi) */
         }
-        <span class="ft-tag"> REMONTY DOMÓW Z HISTORIĄ<br />DOLNY ŚLĄSK </span>
-        <p class="ft-motto dOnly">
-          Dom z historią zasługuje na spokojny remont.
-        </p>
+        {
+          /* hasło = h1 strony głównej (poprawki klienta 2026-12); motto
+             „Dom z historią zasługuje na spokojny remont." usunięte */
+        }
+        <span class="ft-tag">
+          <span>KOMPLEKSOWE REMONTY</span>
+          <span>STARYCH DOMÓW</span><br />DOLNY ŚLĄSK
+        </span>
       </div>
     </div>
     <div class="ft-cols">
@@ -62,7 +67,7 @@ import koparka from "@/assets/koparka-rycina1.webp";
       <div class="ft-c">
         <div class="ft-g">
           <span class="ft-h">
-            <b class="dOnly">OFERTA</b><b class="mOnly">STRONY</b>
+            <b>STRONY</b>
           </span>
           <div class="ft-gc">
             {mainNavItems.map((item) => <a href={item.href}>{item.label}</a>)}
@@ -220,15 +225,11 @@ import koparka from "@/assets/koparka-rycina1.webp";
     letter-spacing: 0.2em;
     color: var(--ft-dim);
   }
-  .ft-motto {
-    margin: 0;
-    font-family: var(--font-serif), serif;
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(15px, 1.25vw, 20px);
-    line-height: 1.4;
-    color: rgba(245, 239, 227, 0.9);
-    text-wrap: pretty;
+  /* Hasło łamie się JAWNIE między członami (lekcja tagu godzin z
+     sections.md): jednym ciągiem przy 320–360 px zostawiało w drugim
+     wierszu sierotę „DOMÓW". */
+  .ft-tag > span {
+    white-space: nowrap;
   }
 
   /* ── linki grup ── */

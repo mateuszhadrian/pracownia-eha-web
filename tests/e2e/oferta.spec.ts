@@ -1,21 +1,24 @@
-// Widok /kompetencje-i-technologie/ (Etap 4.4 cz. 2,
-// docs/analiza-kompetencje.md §3) — kontrakty: SSR bez JS (PEŁNE
-// akapity w HTML-u — sekcje rzemiosł mają świadome duplikaty
-// dOnly/mOnly, stąd asercje przez :visible; przyciski zwijania
-// ukryte), zwijane akapity mobile (CollapsibleText + collapsible.ts —
+// Widok /oferta/ (do 2026-12 /kompetencje-i-technologie/ — Etap 4.4 cz. 2,
+// docs/analiza-kompetencje.md §3; treść i układ wg poprawek klienta
+// 2026-12) — kontrakty: SSR bez JS (PEŁNE akapity w HTML-u — ciesielstwo
+// i murarstwo mają świadome duplikaty dOnly/mOnly, stąd asercje przez
+// :visible; przyciski zwijania ukryte), zwijane akapity mobile TYLKO
+// w ciesielstwie i murarstwie (CollapsibleText + collapsible.ts —
 // rozwiń/zwiń, aria, maska, brak skoku scrolla przy „Zwiń"), navbar
 // tone="dark" (krem nad hero z górnym gradientem → atrament po stanie
-// solid, progi z nav-config), CTA (karta fizyki → tradycja, granice →
-// kontakt), reveale za bramką js-motion, dryf tła papieru
-// (PaperBackdrop), strażnik natywnego scrolla (D-Q1) i kontrakt
-// breakpointu CONTENT_DESKTOP_MIN_PX.
+// solid, progi z nav-config), CTA → kontakt, reveale za bramką js-motion,
+// dryf tła papieru (PaperBackdrop), strażnik natywnego scrolla (D-Q1)
+// i kontrakt breakpointu CONTENT_DESKTOP_MIN_PX. Przekierowanie starego
+// adresu (public/_redirects) pilnuje tests/unit/redirects.test.ts.
 import { expect, test, type Page } from "@playwright/test";
 import { NAV_SOLID_HERO_PAD_PX } from "../../src/components/navbar/nav-config";
+import { OFERTA_LEAD, OFERTA_SECTIONS } from "../../src/lib/oferta";
 import { CONTENT_DESKTOP_MIN_PX } from "../../src/components/sections/content-config";
 import { PAPER_BG_SPEED } from "../../src/components/sections/home/home-config";
 import {
   CONTACT_PATH,
-  KOMPETENCJE_PATH,
+  OBSLUGA_PATH,
+  OFERTA_PATH,
   TRADYCJA_PATH,
 } from "../../src/lib/routes";
 import { expectBreakpointFlip } from "../helpers/breakpoint";
@@ -28,7 +31,7 @@ import { gotoReady, scrollPageTo, settle } from "../helpers/scroll";
 
 usePreviewGuard();
 
-const PATH = KOMPETENCJE_PATH;
+const PATH = OFERTA_PATH;
 
 /** Wysokość hero ([data-navref]) w dokumencie. */
 const heroH = (page: Page) =>
@@ -44,31 +47,51 @@ test.describe("bez JS strona jest kompletna treściowo", () => {
     page,
   }) => {
     await page.goto(PATH, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("main h1")).toHaveText(
-      "Kompetencje i technologie.",
-    );
-    // kicker+h2 sekcji są JEDNYM elementem na oba progi (analiza §2.5)
+    await expect(page.locator("main h1")).toHaveText("Oferta");
+    // podtytuł = lead zajawki `/` — dwie kopie (płyta desktop / wstęp
+    // mobile), na każdym profilu widoczna dokładnie jedna
+    await expect(
+      page.locator(".kmp-lead:visible", { hasText: OFERTA_LEAD }),
+    ).toHaveCount(1);
+    // kotwice sekcji (cele linków zajawki `/`): każda istnieje i niesie
+    // SWÓJ nagłówek — tytuły i id z jednego źródła (src/lib/oferta.ts)
+    for (const s of OFERTA_SECTIONS) {
+      await expect(page.locator(`main > section#${s.id} h2`)).toHaveText(
+        s.title,
+      );
+    }
+    // h2 sekcji są JEDNYM elementem na oba progi (analiza §2.5)
     for (const h2 of [
-      "Drewno. Ciesielstwo bez dróg na skróty",
-      "Cegła i kamień. Murarstwo z duszą",
-      "Sklepienia. Korona naszego rzemiosła",
-      "Fizyka budowli. Ekologia, która działa",
-      "Współczesny krwiobieg w historycznym ciele",
-      "Stan surowy zamknięty +",
+      "Wycena i dobór rozwiązań technicznych",
+      "Prace konstrukcyjne",
+      "Tradycyjne ciesielstwo",
+      "Prace murarskie",
+      "Instalacje hydrauliczne i elektryczne",
+      "Koordynacja prac i etapów realizacji",
+      "Ty podejmujesz decyzje, my koordynujemy prace",
     ]) {
       await expect(
         page.locator("main h2").filter({ hasText: h2 }),
       ).toBeVisible();
     }
-    // końcówka zwijanego bloku granic (JEDNA kopia — wspólny markup)
-    // widoczna w całości (bez maski/kapu)
-    await expect(page.getByText("podłóg na legarach.")).toBeVisible();
+    // kolejność sekcji wg klienta: koordynacja ZA instalacjami
+    const order = await page
+      .locator("main h2")
+      .evaluateAll((els) => els.map((el) => el.textContent!.trim()));
+    expect(
+      order.indexOf("Koordynacja prac i etapów realizacji"),
+    ).toBeGreaterThan(order.indexOf("Instalacje hydrauliczne i elektryczne"));
+    // lista TWORZYMY I ODTWARZAMY — jedna kopia na oba progi
+    await expect(page.locator(".two-name")).toHaveCount(5);
+    await expect(page.locator(".two-name").first()).toBeVisible();
+    // końcówka bloku zamykającego (jedna kopia — wspólny markup)
+    await expect(page.getByText("na każdym etapie remontu.")).toBeVisible();
     // końcówki treści rzemiosł istnieją w DWÓCH kopiach (mOnly w pudle
     // + dOnly w kolumnie desktop) — na każdym profilu widoczna jest
     // dokładnie jedna
     await expect(
       page.locator("p:visible", {
-        hasText: "odpowiednio wyselekcjonowanym materiałem.",
+        hasText: "naprawiając i odtwarzając ich uszkodzone fragmenty.",
       }),
     ).toHaveCount(1);
     // wszystkie przyciski zwijania siedzą w SSR z atrybutem hidden
@@ -78,6 +101,32 @@ test.describe("bez JS strona jest kompletna treściowo", () => {
       await expect(btn).toBeHidden();
     }
   });
+});
+
+// ── wejście z adresem sekcji (link z zajawki `/` albo udostępniony):
+// cel ląduje tuż pod paskiem MIMO zwijania akapitów nad nim (mobile) —
+// settleHashTarget() w hash-anchor.ts. Najgłębsza sekcja = najwięcej
+// zmian układu nad kotwicą. ──
+test("adres z kotwicą sekcji ląduje na niej tuż pod paskiem", async ({
+  page,
+}) => {
+  for (const s of [OFERTA_SECTIONS[2], OFERTA_SECTIONS.at(-1)!]) {
+    await page.goto(`${PATH}#${s.id}`, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await settle(page, 300);
+    const { top, hdrH } = await page.evaluate(
+      (id) => ({
+        top: document.getElementById(id)!.getBoundingClientRect().top,
+        hdrH: parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--hdr-h",
+          ),
+        ),
+      }),
+      s.id,
+    );
+    expect(Math.abs(top - hdrH), `#${s.id}`).toBeLessThanOrEqual(2);
+  }
 });
 
 // ── meta i higiena strony (jeden profil desktop) ──
@@ -91,18 +140,20 @@ test.describe(`${PATH}: meta i treść (jeden profil)`, () => {
     expect(issues()).toEqual([]);
   });
 
-  test("CTA prowadzą na tradycję (karta fizyki) i kontakt (granice)", async ({
+  test("CTA prowadzi na kontakt; bez linków do tradycji i obsługi budowy", async ({
     page,
   }) => {
     await gotoReady(page, PATH);
-    await expect(page.locator(".eko-card a")).toHaveAttribute(
-      "href",
-      TRADYCJA_PATH,
-    );
     await expect(page.locator(".gran-cta")).toHaveAttribute(
       "href",
       CONTACT_PATH,
     );
+    // karta „TRADYCJA I EKOLOGIA" wypadła z dawnej sekcji fizyki budowli
+    // (poprawki klienta), a /obsluga-budowy/ żyje bez linków wewnętrznych
+    await expect(page.locator(`main a[href="${TRADYCJA_PATH}"]`)).toHaveCount(
+      0,
+    );
+    await expect(page.locator(`main a[href="${OBSLUGA_PATH}"]`)).toHaveCount(0);
   });
 });
 
@@ -151,7 +202,8 @@ test.describe("zwijane akapity — układ mobile", () => {
   }) => {
     await gotoReady(page, PATH);
     const hosts = page.locator("[data-clp]");
-    await expect(hosts).toHaveCount(4);
+    // zwijane zostały tylko pudła z kartami pod akapitem (2026-12)
+    await expect(hosts).toHaveCount(2);
     for (const host of await hosts.all()) {
       await expect(host).toHaveAttribute("data-collapsed", "");
       const btn = host.locator("[data-clp-btn]");
@@ -168,13 +220,10 @@ test.describe("zwijane akapity — układ mobile", () => {
         );
       expect(mask).toContain("linear-gradient");
     }
-    // wysokości zwinięcia per instancja (eksport: rzemiosła 132 /
-    // świadome granice 128)
-    await expect(page.locator("#sec-ciesielstwo")).toHaveCSS(
-      "max-height",
-      "132px",
-    );
-    await expect(page.locator("#sec-granice")).toHaveCSS("max-height", "128px");
+    // wysokości zwinięcia per instancja (eksport: rzemiosła 132)
+    for (const id of ["#sec-ciesielstwo", "#sec-murarstwo"]) {
+      await expect(page.locator(id)).toHaveCSS("max-height", "132px");
+    }
   });
 
   test("rozwinięcie odsłania całość, „Zwiń” wraca bez skoku scrolla", async ({
@@ -185,7 +234,10 @@ test.describe("zwijane akapity — układ mobile", () => {
       has: page.locator("#sec-ciesielstwo"),
     });
     const btn = host.locator("[data-clp-btn]");
-    const tail = host.getByText("odpowiednio wyselekcjonowanym materiałem.");
+    // ostatnia karta zakresu — na samym dole zwiniętego pudła
+    const tail = host.getByText(
+      "Wykonywanie i odbudowa konstrukcji belkowych i żebrowych.",
+    );
 
     await expect(tail).not.toBeInViewport();
     await btn.scrollIntoViewIfNeeded();
@@ -224,22 +276,20 @@ test.describe("desktop pokazuje pełny tekst", () => {
     for (const btn of await page.locator("[data-clp-btn]").all()) {
       await expect(btn).toBeHidden();
     }
-    // wspólne pudło granic renderuje na desktopie pełny tekst
-    await expect(page.locator("#sec-granice")).toHaveCSS("max-height", "none");
-    await expect(page.getByText("podłóg na legarach.")).toBeVisible();
     // treść rzemiosł pokazuje kopia dOnly (pudła mOnly są schowane)
     await expect(
       page.locator("p:visible", {
-        hasText: "odpowiednio wyselekcjonowanym materiałem.",
+        hasText: "naprawiając i odtwarzając ich uszkodzone fragmenty.",
       }),
     ).toHaveCount(1);
+    await expect(page.getByText("na każdym etapie remontu.")).toBeVisible();
   });
 });
 
 // ── reveal płyty po dojechaniu (bramka js-motion, mobile) ──
-// Sonda siedziała na kickerze „ŚWIADOME GRANICE"; po jego usunięciu
-// (poprawki klienta) pierwszym [data-rev] płyty jest h2.
-test("reveal nagłówka płyty granic odpala po dojechaniu scrollem", async ({
+// Pierwszym [data-rev] płyty zamykającej („Ty podejmujesz decyzje…",
+// dawne „świadome granice") jest h2.
+test("reveal nagłówka płyty zamykającej odpala po dojechaniu scrollem", async ({
   page,
   isMobile,
 }) => {
@@ -311,9 +361,9 @@ test("próg desktopowy: warianty przełączają się dokładnie na CONTENT_DESKT
     {
       plbg: ".cies-head .kmp-plbg",
       photo: ".cies-photo",
-      two: ".kmp-two",
+      strip: ".koord-strip",
     },
-    { plbg: "block", photo: "none", two: "none" },
-    { plbg: "none", photo: "block", two: "block" },
+    { plbg: "block", photo: "none", strip: "block" },
+    { plbg: "none", photo: "block", strip: "none" },
   );
 });

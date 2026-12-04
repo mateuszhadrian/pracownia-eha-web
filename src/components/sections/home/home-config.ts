@@ -23,5 +23,5 @@ export const PAPER_BG_SPEED = 0.85;
 export const PLXR_MAX_PX = 15;
 /** Amplituda zdjęć [data-plx]: ruch ±(amt/2)·wysokość kadru, a zapas kadru
  *  w CSS to top −(amt/2)·100 % / height (100+amt·100) % — D-U1: zapas ≥ ruch.
- *  Zmiana amplitudy wymaga zmiany PARY (top/height w HomeObsluga/HomeTradycja). */
+ *  Zmiana amplitudy wymaga zmiany PARY (top/height w HomeKompetencje/HomeTradycja). */
 export const PLX_AMT = 0.18;

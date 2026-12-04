@@ -1,7 +1,8 @@
-// Widok /ekipa-eha/ (Etap 4.4 cz. 1, docs/analiza-ekipa.md §3) —
-// kontrakty: SSR bez JS (PEŁNE akapity w HTML-u, przyciski zwijania
-// ukryte), zwijane akapity mobile (CollapsibleText + collapsible.ts —
-// rozwiń/zwiń, aria, maska, brak skoku scrolla przy „Zwiń"), navbar
+// Widok /ekipa-eha/ („Zespół" w menu; Etap 4.4 cz. 1, docs/analiza-ekipa.md
+// §3; treść wg poprawek klienta 2026-12) — kontrakty: SSR bez JS (pełna
+// treść w HTML-u), BRAK zwijanych akapitów (zdjęte z biogramów i sekcji
+// w poprawkach klienta — teksty są krótkie; CollapsibleText żyje dalej na
+// /oferta/ i /tradycja-i-ekologia/), navbar
 // tone="dark" (krem nad ciemnym hero → atrament po stanie solid,
 // progi z nav-config), CTA, reveale za bramką js-motion, dryf tła
 // papieru (PaperBackdrop), strażnik natywnego scrolla (D-Q1)
@@ -33,31 +34,30 @@ const heroH = (page: Page) =>
 test.describe("bez JS strona jest kompletna treściowo", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("h1, nagłówki i PEŁNE akapity w SSR; przyciski zwijania ukryte", async ({
-    page,
-  }) => {
+  test("h1, nagłówki i pełne akapity w SSR", async ({ page }) => {
     await page.goto(PATH, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("main h1")).toHaveText("Ekipa EHa.");
+    await expect(page.locator("main h1")).toHaveText("Zespół Pracowni EHa");
     for (const h2 of [
-      "Od sieci korporacyjnych do konstrukcji słupowo-ryglowych",
-      "Geologiczna precyzja i zrozumienie materii",
-      "Dolnośląskie dziedzictwo, zachodnia szkoła rzemiosła",
-      "Im trudniej, tym lepiej",
-      "Sprawdzona sieć mistrzów i absolutny spokój inwestora",
+      "Łukasz",
+      "Maciek",
+      "Jak to się zaczęło?",
+      "Wiedza o konstrukcji, doświadczenie w renowacji",
     ]) {
       await expect(
         page.locator("main h2").filter({ hasText: h2 }),
       ).toBeVisible();
     }
-    // końcówki zwijanych bloków są widoczne w całości (bez maski/kapu)
-    await expect(page.getByText("optymalne dla inwestora.")).toBeVisible();
-    await expect(page.getByText("pełnego zaopiekowania.")).toBeVisible();
-    // wszystkie przyciski zwijania siedzą w SSR z atrybutem hidden
-    const btns = page.locator("[data-clp-btn]");
-    expect(await btns.count()).toBeGreaterThan(0);
-    for (const btn of await btns.all()) {
-      await expect(btn).toBeHidden();
-    }
+    // podtytuły biogramów (dawne nagłówki) pod imieniem
+    await expect(page.locator(".bio-sub")).toHaveText([
+      "Od sieci korporacyjnych do konstrukcji słupowo-ryglowych",
+      "Geologiczna precyzja i zrozumienie materii",
+    ]);
+    // końcówki akapitów widoczne w całości
+    await expect(page.getByText("murowanie ścian kamiennych")).toBeVisible();
+    await expect(
+      page.getByText("konstrukcje szkieletowe oraz zrębowe."),
+    ).toBeVisible();
+    await expect(page.getByText("doskonalimy umiejętności.")).toBeVisible();
   });
 });
 
@@ -118,87 +118,16 @@ test("navbar: kremowy nad ciemnym hero, atramentowy po zjechaniu za próg", asyn
   await expect.poll(inkOf).toBe("rgb(245, 239, 227)");
 });
 
-// ── zwijane akapity (mobile) ──
-test.describe("zwijane akapity — układ mobile", () => {
-  test.skip(({ isMobile }) => !isMobile, "zwijanie istnieje tylko <1024");
-
-  test("po uzbrojeniu: zwinięte z maską i „Czytaj dalej”; wysokości z eksportu", async ({
-    page,
-  }) => {
-    await gotoReady(page, PATH);
-    const hosts = page.locator("[data-clp]");
-    await expect(hosts).toHaveCount(5);
-    for (const host of await hosts.all()) {
-      await expect(host).toHaveAttribute("data-collapsed", "");
-      const btn = host.locator("[data-clp-btn]");
-      await expect(btn).toBeVisible();
-      await expect(btn).toHaveAttribute("aria-expanded", "false");
-      await expect(btn).toContainText("Czytaj dalej");
-      // maska gradientowa wygasza dół zwiniętej treści
-      const mask = await host
-        .locator(".clp-body")
-        .evaluate(
-          (el) =>
-            getComputedStyle(el).maskImage ||
-            getComputedStyle(el).webkitMaskImage,
-        );
-      expect(mask).toContain("linear-gradient");
-    }
-    // wysokości zwinięcia per instancja (biogram 98 / sekcja 112)
-    await expect(page.locator("#bio-lukasz")).toHaveCSS("max-height", "98px");
-    await expect(page.locator("#sec-korzenie")).toHaveCSS(
-      "max-height",
-      "112px",
-    );
-  });
-
-  test("rozwinięcie odsłania całość, „Zwiń” wraca bez skoku scrolla", async ({
-    page,
-  }) => {
-    await gotoReady(page, PATH);
-    const host = page.locator("[data-clp]", {
-      has: page.locator("#bio-lukasz"),
-    });
-    const btn = host.locator("[data-clp-btn]");
-    const tail = page.getByText("optymalne dla inwestora.");
-
-    await expect(tail).not.toBeInViewport();
-    await btn.scrollIntoViewIfNeeded();
-    await btn.click();
-    await expect(btn).toHaveAttribute("aria-expanded", "true");
-    await expect(btn).toContainText("Zwiń");
-    await expect(host).not.toHaveAttribute("data-collapsed");
-    await expect(page.locator("#bio-lukasz")).toHaveCSS("max-height", "none");
-    await tail.scrollIntoViewIfNeeded();
-    await expect(tail).toBeInViewport();
-
-    // „Zwiń" z dołu rozwiniętej treści: przycisk zostaje pod palcem
-    // (korekta scrollBy w collapsible.ts — kontrakt „brak skoku")
-    await btn.scrollIntoViewIfNeeded();
-    await settle(page, 200);
-    const before = await btn.evaluate((el) => el.getBoundingClientRect().top);
-    await btn.click();
-    await expect(btn).toHaveAttribute("aria-expanded", "false");
-    await expect(host).toHaveAttribute("data-collapsed", "");
-    const after = await btn.evaluate((el) => el.getBoundingClientRect().top);
-    expect(Math.abs(after - before)).toBeLessThanOrEqual(2);
-  });
-});
-
-// ── desktop: pełny tekst bez zwijania ──
-test.describe("desktop pokazuje pełny tekst", () => {
-  test.skip(({ isMobile }) => !!isMobile, "tylko układ desktop");
-
-  test("przyciski zwijania niewidoczne, treść bez kapu wysokości", async ({
-    page,
-  }) => {
-    await gotoReady(page, PATH);
-    for (const btn of await page.locator("[data-clp-btn]").all()) {
-      await expect(btn).toBeHidden();
-    }
-    await expect(page.locator("#bio-lukasz")).toHaveCSS("max-height", "none");
-    await expect(page.getByText("optymalne dla inwestora.")).toBeVisible();
-  });
+// ── bez zwijanych akapitów (poprawki klienta 2026-12) ──
+test("biogramy i sekcje nie są zwijane — pełny tekst na obu progach", async ({
+  page,
+}) => {
+  await gotoReady(page, PATH);
+  await expect(page.locator("[data-clp]")).toHaveCount(0);
+  await expect(page.locator("[data-clp-btn]")).toHaveCount(0);
+  const tail = page.getByText("konstrukcje szkieletowe oraz zrębowe.");
+  await tail.scrollIntoViewIfNeeded();
+  await expect(tail).toBeVisible();
 });
 
 // ── reveal płyty po dojechaniu (bramka js-motion, mobile) ──
@@ -276,9 +205,9 @@ test("próg desktopowy: warianty przełączają się dokładnie na CONTENT_DESKT
     {
       rycM: ".eka-int-rycm",
       rycD: ".eka-int-ryc1",
-      trudP1: ".trud-p1",
+      kolekD: ".s1-kolek-d",
     },
-    { rycM: "block", rycD: "none", trudP1: "none" },
-    { rycM: "none", rycD: "block", trudP1: "block" },
+    { rycM: "block", rycD: "none", kolekD: "none" },
+    { rycM: "none", rycD: "block", kolekD: "block" },
   );
 });

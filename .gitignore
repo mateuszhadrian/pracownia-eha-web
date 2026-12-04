@@ -39,3 +39,6 @@ playwright-report/
 # osobiste ustawienia Claude Code
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# Arkusze z tekstami od klienta — materiał roboczy, NIE do publicznego repo.
+docs/data-from-client/

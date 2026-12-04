@@ -5,7 +5,11 @@
 // Etapu 0 na docelowe widoki bez edycji smoke'a. Od Etapu 5 dochodzi
 // asercja samego formularza (.kt-form) — to on jest sensem tej trasy.
 import { expect, test } from "@playwright/test";
-import { workDetailPath } from "../../src/lib/routes";
+import {
+  LEGACY_KOMPETENCJE_PATH,
+  OFERTA_PATH,
+  workDetailPath,
+} from "../../src/lib/routes";
 import { collectPageIssues } from "../helpers/guards";
 import { readRealizacje } from "../helpers/realizacje";
 
@@ -65,6 +69,27 @@ test.describe("smoke", { tag: "@prod-smoke" }, () => {
       const img = await request.get(og!);
       expect(img.status()).toBe(200);
       expect(img.headers()["content-type"]).toContain("image/jpeg");
+    }
+  });
+
+  test("stary adres Kompetencji przekierowuje 301 na /oferta/", async ({
+    request,
+  }) => {
+    // public/_redirects wykonuje WYŁĄCZNIE Cloudflare Pages — lokalny
+    // preview serwuje sam dist (regułę pilnuje tests/unit/redirects.test.ts).
+    test.skip(
+      !process.env.BASE_URL,
+      "przekierowania działają tylko na deployu",
+    );
+    for (const path of [
+      LEGACY_KOMPETENCJE_PATH,
+      LEGACY_KOMPETENCJE_PATH.replace(/\/$/, ""),
+    ]) {
+      const res = await request.get(path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(301);
+      expect(new URL(res.headers()["location"], "https://x").pathname).toBe(
+        OFERTA_PATH,
+      );
     }
   });
 
