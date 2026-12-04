@@ -18,6 +18,35 @@ która przeżyła kopię w całości (work) i mechaniki formularza (contact).
   „rysowanie" rycin `.ryc`, parallaxy `.plx`, diagram `.lay`) portujemy
   na CSS + IntersectionObserver za bramką `js-motion` — triggery zawsze
   na scrollu DOKUMENTU (scroll w kontenerze eksportów = artefakt).
+- **Płynność reveali na telefonie (2026-12)** — teksty `[data-rev]`
+  odsłania **JS klatka po klatce** (`src/components/sections/reveal.ts`,
+  wołany z IO w `home-motion`/`content-motion`/`work-motion`), NIE
+  przejście CSS. Powód (nagranie ekranu z iPhone'a, analiza klatka po
+  klatce): przejście CSS na iOS liczy czas z zegara silnika — przy
+  zacięciu telefonu ruszało ze środka, a nagłówek „Oferta" na `/` potrafił
+  przejść z 0 do 100 % w JEDNEJ klatce, ~60 ms po wyzwalaczu (emulacja
+  WebKita tego nie odtwarza). Sterownik dolicza wyłącznie czas narysowanych
+  klatek, najwyżej `REVEAL_MAX_FRAME_MS` (33 ms) na klatkę — zacięcie
+  SPOWALNIA ruch, nigdy go nie przeskakuje. Zasady: (1) CSS trasy daje
+  TYLKO stan startowy (`opacity: 0` + `translateY(22px)` pod
+  `html.js-motion`) i stan `.in` — bez `transition` i bez reguł kaskady
+  (kaskadę `data-rev-d` × 90 ms liczy sterownik); (2) `.in` nadawane od
+  razu jak dawniej (testy i `revealSweep` na nią czekają), ruch idzie
+  inline ponad nią i schodzi po ostatniej klatce; (3) `freeze.css`
+  sadza stan końcowy `.in` przez `!important` (mobile) — przy zmianie
+  stanu `.in` w CSS tras zmień i tam; (4) sterownik animuje tylko
+  element, który CSS realnie trzyma w ukryciu (opacity 0) — desktop
+  i ukryte duplikaty dostają `.in` od ręki. **Uwaga na nazwę**: lokalna
+  zmienna `reveal` w module ruchu przesłoni import (tak padła strona
+  główna przy wdrożeniu — `rycIO`). Do tego `will-change: transform`
+  WYŁĄCZNIE na zdjęciach z parallaxem (`[data-plx]`, `[data-tilepar]`,
+  global.css) — bez warstwy każda klatka przewijania rasteryzowała je od
+  nowa; pomiar A/B odrzucił warstwy dla rycin (`[data-plxr]`/`[data-ryc]`
+  podnosiły rasteryzację) i dla czekających tekstów (mnożyły warstwy
+  z nakładania) — nie dokładaj ich „na zapas". Pętle parallaxu: NAJPIERW
+  wszystkie `getBoundingClientRect`, POTEM wszystkie zapisy `transform`.
+  Kontrakt: `tests/e2e/motion-perf.spec.ts` (w tym odtworzenie zacięcia
+  1 s w chwili startu).
 - **BEZ GSAP i bez bibliotek scrolla** — ruch sekcji to własne pętle rAF
   i `IntersectionObserver` (wzorzec `work-motion.ts`); nie przywracaj
   bibliotek ruchu.

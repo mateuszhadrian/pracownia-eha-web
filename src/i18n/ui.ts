@@ -7,13 +7,13 @@ export const defaultLang = "pl";
 
 export const ui = {
   pl: {
-    "meta.title": "Pracownia EH/A — remonty domów z historią",
-    "ekipaPage.title": "Ekipa EHa — Pracownia EHa",
+    "meta.title": "Pracownia EHa — kompleksowe remonty starych domów",
+    "ekipaPage.title": "Zespół — Pracownia EHa",
     "ekipaPage.description":
-      "Poznaj ekipę Pracowni EHa — Łukasza i Maćka. Remonty domów z historią: ciesielstwo, murarstwo i fizyka budowli.",
-    "kompetencjePage.title": "Kompetencje i technologie — Pracownia EHa",
-    "kompetencjePage.description":
-      "Ciesielstwo, murarstwo, sklepienia, fizyka budowli i instalacje — kompetencje i technologie Pracowni EHa.",
+      "Poznaj zespół Pracowni EHa — Łukasza i Maćka. Kompleksowe remonty starych domów z zamiłowania do dawnej architektury Dolnego Śląska.",
+    "ofertaPage.title": "Oferta — Pracownia EHa",
+    "ofertaPage.description":
+      "Kompleksowe remonty starych domów: wycena i dobór rozwiązań, prace konstrukcyjne, ciesielstwo, murarstwo, instalacje i koordynacja realizacji — oferta Pracowni EHa.",
     "tradycjaPage.title": "Tradycja i ekologia — Pracownia EHa",
     "tradycjaPage.description":
       "Tradycyjne techniki budowlane i ekologia w remontach domów z historią — podejście Pracowni EHa.",

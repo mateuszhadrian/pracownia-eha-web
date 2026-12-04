@@ -1,4 +1,7 @@
-// Widok /kompetencje-i-technologie/ (Etap 4.4 cz. 2) — regres wizualny:
+// Widok /oferta/ (do 2026-12 /kompetencje-i-technologie/ — plik i nazwy
+// zrzutów `kompetencje-*` CELOWO zostały, bo zmiana nazw = nowe baseline'y
+// pod inną nazwą; przemianowanie przy regeneracji kompletu, za zgodą
+// Mateusza) (Etap 4.4 cz. 2) — regres wizualny:
 // widok startowy (hero z górnym gradientem + kremowy pasek tone="dark"),
 // pełna strona ze ZWINIĘTYMI akapitami (stan domyślny po uzbrojeniu
 // collapsible.ts) oraz — tylko mobile — pełna strona z akapitami
@@ -15,14 +18,14 @@
 // NIE emulujemy prefers-reduced-motion (bramka js-motion = martwa
 // strona).
 import { expect, test, type Page } from "@playwright/test";
-import { KOMPETENCJE_PATH } from "../../src/lib/routes";
+import { OFERTA_PATH } from "../../src/lib/routes";
 import { usePreviewGuard } from "../helpers/guards";
 import { scrollPageTo, settle } from "../helpers/scroll";
 import { prepareSweep, revealSweep } from "../helpers/visual";
 
 usePreviewGuard();
 
-const PATH = KOMPETENCJE_PATH;
+const PATH = OFERTA_PATH;
 
 // Maska wideo = kontrakt speców visual (na tej trasie wideo nie ma;
 // zostaje, żeby przyszła zmiana treści nie musiała jej „pamiętać").

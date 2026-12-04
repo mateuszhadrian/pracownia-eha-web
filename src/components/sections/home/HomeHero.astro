@@ -1,5 +1,5 @@
 ---
-// Hero strony głównej (4.2, analiza §1): pełne logo EH/A + h1 + lead +
+// Hero strony głównej (4.2, analiza §1): pełne logo EHa + h1 + lead +
 // dwa CTA + ryciny domów. [data-navref] = kontrakt Navbara 4.1 (stan
 // „solid" od wysokości hero − 40 px). Hero wypełnia pierwszy ekran pod
 // paskiem fixed: min-height 100svh − --hdr-h (świadomie svh, nie dvh —
@@ -113,16 +113,15 @@ import { CONTACT_PATH, WORK_INDEX_PATH } from "@/lib/routes";
     <span
       class="hero-logo"
       role="img"
-      aria-label="Pracownia EH/A"
+      aria-label="Pracownia EHa"
       style={`--logo:url('${logoFull.src}');aspect-ratio:${logoFull.width}/${logoFull.height}`}
     ></span>
-    <h1>Dom z historią zasługuje na spokojny remont.</h1>
+    <h1>Kompleksowe remonty starych domów</h1>
     <p class="hero-lead">
-      Ciesielstwo i murarstwo tradycyjne, tynki wapienne, wełna drzewna.
-      Prowadzimy całą inwestycję — od ekspertyzy po stan surowy zamknięty +.
+      Tradycyjne rzemiosło, naturalne materiały, nowoczesne rozwiązania.
     </p>
     <div class="hero-cta">
-      <a class="cta-fill" href={CONTACT_PATH}>Porozmawiajmy o Twoim domu</a>
+      <a class="cta-fill" href={CONTACT_PATH}>Skontaktuj się z nami →</a>
       <a class="cta-line" href={WORK_INDEX_PATH}>Zobacz realizacje →</a>
     </div>
   </div>
@@ -263,10 +262,16 @@ import { CONTACT_PATH, WORK_INDEX_PATH } from "@/lib/routes";
       width: clamp(95px, 9vw, 144px);
     }
     .hr-plan {
-      left: 45%;
+      /* PRAWA krawędź kotwiczona na 48 % szerokości (2026-12): plan wystaje
+         pod hero, a od przestawienia zajawek pod hero stoi zajawka
+         Realizacji, której polaroidy zaczynają się na ~51 % — przy
+         `left: 45%` + środkowaniu pierwsza karta zasłaniała prawą rolkę
+         planu (1024–1440 px). Szerokość maleje z ekranem, żeby lewa rolka
+         nie weszła na rycinę domu w lewym rogu hero. */
+      left: 48%;
       top: 112%;
-      width: 380px;
-      transform: translate(-50%, -50%);
+      width: clamp(300px, 26.4vw, 380px);
+      transform: translate(-100%, -50%);
       opacity: 0.24;
     }
     .hero-in {

@@ -14,10 +14,11 @@ import {
   PAPER_BG_SPEED,
 } from "../../src/components/sections/home/home-config";
 import { NAV_SOLID_HERO_PAD_PX } from "../../src/components/navbar/nav-config";
+import { OFERTA_SECTIONS, ofertaSectionHref } from "../../src/lib/oferta";
 import {
   CONTACT_PATH,
   EKIPA_PATH,
-  KOMPETENCJE_PATH,
+  OFERTA_PATH,
   OBSLUGA_PATH,
   TRADYCJA_PATH,
   WORK_INDEX_PATH,
@@ -57,18 +58,19 @@ const heroH = (page: Page) =>
 test.describe("bez JS strona jest kompletna treściowo", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("h1, nagłówki 6 zajawek i linki CTA są w SSR i widoczne", async ({
+  test("h1, nagłówki 5 zajawek i linki CTA są w SSR i widoczne", async ({
     page,
   }) => {
     await page.goto(PATH, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("main h1")).toBeVisible();
+    await expect(page.locator("main h1")).toHaveText(
+      "Kompleksowe remonty starych domów",
+    );
     for (const h2 of [
-      "Ekipa EH/A.",
-      "Realizacje.",
-      "Kompetencje i technologie.",
-      "Obsługa budowy.",
-      "Tradycja i ekologia.",
-      "Kontakt.",
+      "Nasze realizacje",
+      "Oferta",
+      "Zespół Pracowni EHa",
+      "Tradycja i ekologia",
+      "Kontakt",
     ]) {
       // ten sam tekst h2 renderują oba warianty — wystarczy widoczny pierwszy
       await expect(
@@ -80,6 +82,16 @@ test.describe("bez JS strona jest kompletna treściowo", () => {
       "href",
       CONTACT_PATH,
     );
+    // kolejność sekcji wg klienta (2026-12): hero → Realizacje → Oferta →
+    // Zespół → Tradycja → Kontakt; zajawka „Obsługa budowy" wcielona
+    // w Ofertę (oś etapów), więc /obsluga-budowy/ nie ma tu linku
+    const order = await page
+      .locator("main.home > section")
+      .evaluateAll((els) =>
+        els.map((el) => el.classList[el.classList.length - 1]),
+      );
+    expect(order).toEqual(["hero", "re", "km", "ek", "td", "kt"]);
+    await expect(page.locator(`a[href="${OBSLUGA_PATH}"]`)).toHaveCount(0);
     // sloty telefonów bez JS ZOSTAJĄ ukryte (antyscraping — numery składa JS)
     for (const slot of await page.locator(".home a[data-tel]").all()) {
       await expect(slot).toBeHidden();
@@ -153,10 +165,9 @@ test("każda zajawka linkuje na swoją trasę (wariant bieżącego profilu)", as
 }) => {
   await gotoReady(page, PATH);
   const cel: [string, string][] = [
-    [".ek", EKIPA_PATH],
     [".re", WORK_INDEX_PATH],
-    [".km", KOMPETENCJE_PATH],
-    [".ob", OBSLUGA_PATH],
+    [".km", OFERTA_PATH],
+    [".ek", EKIPA_PATH],
     [".td", TRADYCJA_PATH],
     [".kt", CONTACT_PATH],
   ];
@@ -293,7 +304,8 @@ test.describe("kafel zajawki otwiera detal w miejscu", () => {
     // powrót z 0 do zapamiętanej pozycji chowałby pasek po zamknięciu).
     await gotoReady(page, PATH);
     const nav = page.locator("[data-nav]");
-    await scrollPageTo(page, (await heroH(page)) + 600);
+    const h = await heroH(page);
+    await scrollPageTo(page, h + 600);
     await expect(nav).toHaveAttribute("data-solid", "");
 
     const card = (
@@ -301,8 +313,16 @@ test.describe("kafel zajawki otwiera detal w miejscu", () => {
         ? page.locator(".re-track .re-card:not(.re-morecard)")
         : page.locator(".re-pol")
     ).first();
-    await card.scrollIntoViewIfNeeded();
+    // Realizacje stoją TUŻ POD hero (kolejność wg klienta, 2026-12), więc
+    // scrollIntoViewIfNeeded centrował polaroid i cofał stronę NAD próg
+    // solid jeszcze przed otwarciem detalu — test nie miałby czego
+    // sprawdzać. Pokazujemy kafel, zostając za progiem.
+    const top = await card.evaluate(
+      (el) => el.getBoundingClientRect().top + window.scrollY,
+    );
+    await scrollPageTo(page, Math.max(h + 100, top - 120));
     await settle(page, 300);
+    await expect(nav).toHaveAttribute("data-solid", "");
     await card.click();
     await expect(page.locator("#work-detail")).toHaveClass(/is-open/);
     await expect(nav).toHaveAttribute("data-solid", "");
@@ -497,17 +517,16 @@ test.describe("hero mobile: logo skaluje się wolną przestrzenią", () => {
   });
 });
 
-// ── ryciny hero vs nagłówek zajawki 01 (sesja poprawek; zgłoszenie
-// Mateusza z telefonu). `.hr-m2`/`.hr-m3` są kotwiczone do DOŁU hero
-// i CELOWO zeń wystają (bottom −92 / −70 px), więc lądowały na
-// eyebrowie „01 · EKIPA EH/A". Eyebrow wypadł w sesji poprawek
-// klienta i najwyższym elementem sekcji jest teraz h2 `.s-title` —
-// sonda pilnuje tego samego zapasu względem niego. Osadzenie rycin
-// zostaje — odsunięta jest treść
-// (`.ek-txt` padding-top 74 → 106 px). Sonda układu, nie pixel-diff:
-// mierzymy najgorszy przypadek przez CAŁY przejazd scrolla, bo ryciny
-// mają parallax [data-plxr] ±15 px i pojedynczy pomiar go przegapia.
-test("ryciny hero nie nachodzą na nagłówek zajawki 01 (mobile)", async ({
+// ── ryciny hero vs nagłówek PIERWSZEJ zajawki (sesja poprawek;
+// zgłoszenie Mateusza z telefonu). `.hr-m2`/`.hr-m3` są kotwiczone do
+// DOŁU hero i CELOWO zeń wystają (bottom −92 / −70 px), więc lądowały na
+// nagłówku sekcji pod hero. Osadzenie rycin zostaje — odsunięta jest
+// treść (padding-top 74 → 106 px). Od 2026-12 pod hero stoją Realizacje
+// (kolejność wg klienta), więc zapas i sonda przeszły z `.ek` na `.re`.
+// Sonda układu, nie pixel-diff: mierzymy najgorszy przypadek przez CAŁY
+// przejazd scrolla (przy widocznym nagłówku), bo ryciny mają parallax
+// [data-plxr] ±15 px i pojedynczy pomiar go przegapia.
+test("ryciny hero nie nachodzą na nagłówek pierwszej zajawki (mobile)", async ({
   page,
   isMobile,
 }) => {
@@ -516,7 +535,7 @@ test("ryciny hero nie nachodzą na nagłówek zajawki 01 (mobile)", async ({
   const base = await page.evaluate(
     () =>
       document
-        .querySelector<HTMLElement>(".ek .s-title")!
+        .querySelector<HTMLElement>(".re .s-title")!
         .getBoundingClientRect().top + window.scrollY,
   );
   const vh = page.viewportSize()!.height;
@@ -526,7 +545,7 @@ test("ryciny hero nie nachodzą na nagłówek zajawki 01 (mobile)", async ({
     const gap = await page.evaluate(() => {
       const box = (sel: string) =>
         document.querySelector<HTMLElement>(sel)!.getBoundingClientRect();
-      const k = box(".ek .s-title");
+      const k = box(".re .s-title");
       return {
         m2: k.top - box(".hr-m2").bottom,
         m3: k.top - box(".hr-m3").bottom,
@@ -534,8 +553,8 @@ test("ryciny hero nie nachodzą na nagłówek zajawki 01 (mobile)", async ({
     });
     worst = { m2: Math.min(worst.m2, gap.m2), m3: Math.min(worst.m3, gap.m3) };
   }
-  expect(worst.m2, "dolna krawędź .hr-m2 nad nagłówkiem 01").toBeGreaterThan(0);
-  expect(worst.m3, "dolna krawędź .hr-m3 nad nagłówkiem 01").toBeGreaterThan(0);
+  expect(worst.m2, "dolna krawędź .hr-m2 nad nagłówkiem").toBeGreaterThan(0);
+  expect(worst.m3, "dolna krawędź .hr-m3 nad nagłówkiem").toBeGreaterThan(0);
 });
 
 // ── karuzela realizacji: scroll-snap (korekta Mateusza — brak snapa
@@ -600,7 +619,7 @@ test.describe("karuzela realizacji przyciąga kafle", () => {
 // wcześniej ucinało ją `overflow: hidden` sekcji. Kontrakt: karta leży
 // NAD kolejną sekcją (nie jest przycięta), a na bardzo niskich ekranach
 // wszystkie karty zmniejszają się proporcjonalnie, żeby nie weszły na
-// nagłówek „Kompetencje i technologie". Na zwykłych ekranach — bez zmian.
+// nagłówek kolejnej sekcji („Oferta"). Na zwykłych ekranach — bez zmian.
 test.describe("polaroidy zajawki 02 na niskim ekranie (desktop)", () => {
   test.skip(BRAK_REALIZACJI, POWOD_BRAKU);
   test.skip(
@@ -667,43 +686,79 @@ test.describe("polaroidy zajawki 02 na niskim ekranie (desktop)", () => {
   });
 });
 
-// ── tag godzin zajawki 06 (sesja poprawek; ten sam defekt i to samo
-// lekarstwo co na /kontakt/). Jeden ciąg zawijał się na KAŻDEJ
-// szerokości mobilnej i zrzucał sierotę: przy 430 px samo „16",
-// a na desktopie 1366/1440 — „8–16" i „16". Teraz to dwa człony
-// z `nowrap`, więc łamanie zawsze wypada na kropce. ──
-test("tag godzin 06 nie zostawia sieroty (człony łamią się na kropce)", async ({
+// ── oś etapów w zajawce Oferty (poprawki klienta 2026-12: kroki dawnej
+// zajawki „Obsługa budowy" doklejone na koniec Oferty, ostatni wyróżniony,
+// BEZ linków — /obsluga-budowy/ żyje bez linków wewnętrznych) ──
+test("zajawka Oferty: 6 pozycji z kotwicami do sekcji i oś 4 etapów bez linków", async ({
   page,
   isMobile,
 }) => {
   await gotoReady(page, PATH);
-  await page.locator(".sec.kt").scrollIntoViewIfNeeded();
-  await settle(page, 400);
-  const geo = await page.evaluate(() => {
-    const el = [
-      ...document.querySelectorAll<HTMLElement>(".sec.kt .kt-hours"),
-    ].find((x) => x.offsetParent !== null)!;
-    const czlony = [
-      ...el.querySelectorAll<HTMLElement>(":scope > span"),
-    ].filter((x) => !x.classList.contains("kt-hours-sep"));
-    const sep = el.querySelector<HTMLElement>(".kt-hours-sep")!;
-    return {
-      czlonow: czlony.length,
-      nowrap: czlony.map((x) => getComputedStyle(x).whiteSpace),
-      // każdy człon w JEDNYM wierszu — sierota staje się niemożliwa
-      wysokosci: czlony.map((x) =>
-        Math.round(x.getBoundingClientRect().height),
-      ),
-      sep: getComputedStyle(sep).display,
-      tekst: el.innerText.replace(/\s+/g, " ").trim(),
-    };
-  });
-  expect(geo.czlonow).toBe(2);
-  expect(geo.nowrap).toEqual(["nowrap", "nowrap"]);
-  expect(geo.wysokosci[1]).toBe(geo.wysokosci[0]);
-  expect(geo.sep).toBe(isMobile ? "none" : "inline");
-  expect(geo.tekst).toContain("KONTAKT 7 DNI W TYGODNIU");
-  expect(geo.tekst).toContain("BUDOWA PN–PT 8–16");
+  // karta (mobile) i wiersz (desktop) = link do SWOJEJ sekcji podstrony
+  // (prośba klienta 2026-12); tytuły i kotwice z src/lib/oferta.ts
+  const items = page.locator(isMobile ? ".km-grid > a" : ".km-list > a");
+  await expect(items.locator(".km-t")).toHaveText(
+    OFERTA_SECTIONS.map((s) => s.title),
+  );
+  for (const [i, s] of OFERTA_SECTIONS.entries()) {
+    await expect(items.nth(i)).toHaveAttribute("href", ofertaSectionHref(s.id));
+  }
+  const axis = page.locator(isMobile ? ".km-steps" : ".km-axis");
+  await axis.scrollIntoViewIfNeeded();
+  await expect(axis).toBeVisible();
+  await expect(axis.locator("li")).toHaveText([
+    "Wykopy i fundamenty",
+    "Konstrukcja",
+    "Mury, stropy i dach",
+    "Tynki i instalacje",
+  ]);
+  await expect(axis.locator("a")).toHaveCount(0);
+  await expect(axis.locator("li").last().locator(".km-dot")).toHaveClass(
+    /is-final/,
+  );
+});
+
+// ── klik w pozycję zajawki Oferty ląduje na JEJ sekcji, tuż pod paskiem
+// (mobile: zwijanie akapitów zmienia układ NAD kotwicą — hash-anchor.ts) ──
+test("klik w pozycję zajawki Oferty otwiera /oferta/ na tej sekcji", async ({
+  page,
+  isMobile,
+}) => {
+  // pierwsza i dwie najgłębsze — pod nimi leżą oba zwijane pudła
+  for (const id of ["wycena", "instalacje", "koordynacja"] as const) {
+    await gotoReady(page, PATH);
+    const link = page.locator(
+      `${isMobile ? ".km-grid" : ".km-list"} > a[href="${ofertaSectionHref(id)}"]`,
+    );
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`${OFERTA_PATH}#${id}$`));
+    await page.waitForLoadState("load");
+    await page.evaluate(() => document.fonts.ready);
+    await settle(page, 300);
+    // górna krawędź sekcji = dół paska (scroll-margin-top: --hdr-h)
+    const { top, hdrH } = await page.evaluate(
+      (id) => ({
+        top: document.getElementById(id)!.getBoundingClientRect().top,
+        hdrH: parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--hdr-h",
+          ),
+        ),
+      }),
+      id,
+    );
+    expect(Math.abs(top - hdrH), `sekcja #${id}`).toBeLessThanOrEqual(2);
+  }
+});
+
+// ── tag godzin i notka „stan surowy zamknięty +" wypadły (poprawki
+// klienta 2026-12) — strażnik, żeby nie wróciły z kopii markupu ──
+test("zajawki bez tagu godzin i notki o stanie surowym", async ({ page }) => {
+  await gotoReady(page, PATH);
+  await expect(page.locator(".kt-hours")).toHaveCount(0);
+  await expect(page.locator(".km-note")).toHaveCount(0);
+  await expect(page.getByText("KONTAKT 7 DNI W TYGODNIU")).toHaveCount(0);
 });
 
 // ── sloty kontaktu 06 (antyscraping D-CH5) ──
@@ -734,9 +789,9 @@ test("reveal nagłówka sekcji odpala po dojechaniu scrollem", async ({
 }) => {
   test.skip(!isMobile, "reveale [data-rev] istnieją tylko w układzie mobile");
   await gotoReady(page, PATH);
-  // eyebrow „04 · OBSŁUGA BUDOWY" usunięty na życzenie klienta —
-  // pierwszym [data-rev] główki jest teraz h2.
-  const eyebrow = page.locator(".ob-head .s-title");
+  // pierwszym [data-rev] główki jest h2 (eyebrowy usunięte na życzenie
+  // klienta); sonda na zajawce Tradycji — daleko pod pierwszym ekranem
+  const eyebrow = page.locator(".td .s-title");
   // stan startowy uzbrojony (js-motion): niewidoczny przed dojazdem
   await expect(eyebrow).toHaveCSS("opacity", "0");
   await eyebrow.scrollIntoViewIfNeeded();

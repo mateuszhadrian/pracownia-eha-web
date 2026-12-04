@@ -9,7 +9,7 @@ import {
   CONTACT_PATH,
   EKIPA_PATH,
   HOME_PATH,
-  KOMPETENCJE_PATH,
+  OFERTA_PATH,
   OBSLUGA_PATH,
   POLICY_PATH,
   TRADYCJA_PATH,
@@ -36,7 +36,7 @@ function isKnown(ruleId: string, target: string): boolean {
 const PATHS: { path: string; projects?: string[] }[] = [
   { path: HOME_PATH },
   { path: EKIPA_PATH },
-  { path: KOMPETENCJE_PATH },
+  { path: OFERTA_PATH },
   { path: TRADYCJA_PATH },
   { path: WORK_INDEX_PATH },
   { path: OBSLUGA_PATH },

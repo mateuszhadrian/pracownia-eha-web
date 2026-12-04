@@ -1,5 +1,5 @@
 // Konfiguracja stron treściowych Etapu 4.4 (/ekipa-eha/ oraz — w części
-// 2 — /kompetencje-i-technologie/; docs/analiza-ekipa.md). Stałe
+// 2 — /oferta/; docs/analiza-ekipa.md). Stałe
 // importują moduł ruchu (content-motion.ts) ORAZ testy e2e; @media
 // w .astro trzymać W PARZE (CSS nie zaimportuje stałej — sections.md).
 

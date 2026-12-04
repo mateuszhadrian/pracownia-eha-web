@@ -1,5 +1,5 @@
 // Ruch stron treściowych Etapu 4.4 (/ekipa-eha/, a w części 2 także
-// /kompetencje-i-technologie/) — moduł ładowany DYNAMICZNIE wyłącznie
+// /oferta/) — moduł ładowany DYNAMICZNIE wyłącznie
 // przy prefers-reduced-motion: no-preference (wzorzec work-motion 4.3).
 // Stany startowe uzbraja klasa html.js-motion (inline skrypt przed
 // paintem w stronie) — bez JS / przy reduce strona jest w pełni
@@ -17,6 +17,7 @@
 // PAPER_BG_SPEED — ten sam wzorzec i tempo co `/` i /realizacje/).
 import { PAPER_BG_SPEED, PLX_AMT, PLXR_MAX_PX } from "./home/home-config";
 import { CONTENT_DESKTOP_MIN_PX } from "./content-config";
+import { reveal } from "./reveal";
 
 const desktopMQ = matchMedia(`(min-width: ${CONTENT_DESKTOP_MIN_PX}px)`);
 const qa = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -53,7 +54,8 @@ const revIO = new IntersectionObserver(
     for (const e of entries) {
       if (!e.isIntersecting && e.boundingClientRect.bottom > 0) continue;
       revIO.unobserve(e.target);
-      e.target.classList.add("in");
+      // nad ekranem (skok do kotwicy) — od ręki, bez ruchu
+      reveal(e.target as HTMLElement, !e.isIntersecting);
     }
   },
   { rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
@@ -62,7 +64,7 @@ qa("[data-rev]").forEach((el) => {
   // pierwszy ekran od razu — rootMargin -10% kazałby elementom na
   // starcie czekać z opacity 0 na pierwszy ruch palcem (wzorzec 4.2)
   if (el.getBoundingClientRect().top < window.innerHeight) {
-    el.classList.add("in");
+    reveal(el);
   } else {
     revIO.observe(el);
   }
@@ -143,11 +145,15 @@ function paint() {
   // na tick — pomijalny.
   const vh = window.innerHeight;
   const vc = vh / 2;
+  // NAJPIERW wszystkie odczyty, POTEM wszystkie zapisy (2026-12): przeplot
+  // „rect → transform → rect" wymuszał przeliczenie stylów przy KAŻDYM
+  // elemencie, w każdej klatce przewijania.
+  const moves: [HTMLElement, string][] = [];
   for (const el of rycs) {
     const r = el.getBoundingClientRect();
     if (!r.height) continue;
     const p = clamp((r.top + r.height / 2 - vc) / (vh / 2));
-    el.style.transform = `translateY(${(p * PLXR_MAX_PX).toFixed(1)}px)`;
+    moves.push([el, `translateY(${(p * PLXR_MAX_PX).toFixed(1)}px)`]);
   }
   for (const el of photos) {
     // Kadr (rodzic z maską) jest nieruchomy — pozycja liczona z niego,
@@ -157,8 +163,12 @@ function paint() {
     const f = frame.getBoundingClientRect();
     if (!f.height) continue;
     const p = clamp((f.top + f.height / 2 - vc) / ((vh + f.height) / 2));
-    el.style.transform = `translateY(${(p * (PLX_AMT / 2) * f.height).toFixed(1)}px)`;
+    moves.push([
+      el,
+      `translateY(${(p * (PLX_AMT / 2) * f.height).toFixed(1)}px)`,
+    ]);
   }
+  for (const [el, t] of moves) el.style.transform = t;
 }
 
 function tick() {

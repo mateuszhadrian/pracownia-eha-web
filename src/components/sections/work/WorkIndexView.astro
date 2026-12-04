@@ -531,16 +531,13 @@ const pages = Math.ceil(projects.length / WORK_PAGE_SIZE);
     html.js-motion .wk [data-rev] {
       opacity: 0;
       transform: translateY(22px);
-      transition:
-        opacity 0.7s ease,
-        transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+      /* stan startowy; RUCH do `.in` prowadzi JS klatka po klatce
+         (sections/reveal.ts — przejście CSS na iOS potrafiło przeskoczyć
+         do stanu końcowego), kaskadę data-rev-d też */
     }
     html.js-motion .wk [data-rev].in {
       opacity: 1;
       transform: none;
-    }
-    html.js-motion .wk [data-rev][data-rev-d="1"] {
-      transition-delay: 0.09s;
     }
     html.js-motion .wk [data-ryc] {
       -webkit-mask-repeat: no-repeat, no-repeat;

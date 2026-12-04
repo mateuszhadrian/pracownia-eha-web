@@ -14,6 +14,7 @@ import {
   PLX_AMT,
   PLXR_MAX_PX,
 } from "./home-config";
+import { reveal } from "../reveal";
 import { vpH } from "./home-viewport";
 
 // ── Wejścia jednorazowe: reveale nagłówków (mobile), „rysowanie" rycin
@@ -55,7 +56,8 @@ function armReveals(): void {
       for (const en of entries) {
         if (!en.isIntersecting && en.boundingClientRect.bottom > 0) continue;
         rev.unobserve(en.target);
-        en.target.classList.add("in");
+        // nad ekranem (skok do kotwicy) — od ręki, bez ruchu
+        reveal(en.target as HTMLElement, !en.isIntersecting);
       }
     },
     { rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
@@ -65,7 +67,7 @@ function armReveals(): void {
     // uzbrojonego) — rootMargin -10% kazałby elementom na starcie czekać
     // z opacity 0 na pierwszy ruch palcem (wzorzec delung).
     if (el.getBoundingClientRect().top < window.innerHeight) {
-      el.classList.add("in");
+      reveal(el);
     } else {
       rev.observe(el);
     }
@@ -83,12 +85,12 @@ function armReveals(): void {
     });
 
   // Pozostałe ryciny — próg 30 % widoczności (skrypt eksportu).
-  const reveal = new IntersectionObserver(
+  const rycIO = new IntersectionObserver(
     (entries) => {
       for (const en of entries) {
         if (!en.isIntersecting) continue;
         const el = en.target as HTMLElement;
-        reveal.unobserve(el);
+        rycIO.unobserve(el);
         el.classList.add("in");
         if (el.hasAttribute("data-ryc")) drop(el, "data-ryc");
       }
@@ -97,7 +99,7 @@ function armReveals(): void {
   );
   document
     .querySelectorAll<HTMLElement>("[data-ryc]:not([data-ryc-auto])")
-    .forEach((el) => reveal.observe(el));
+    .forEach((el) => rycIO.observe(el));
 
   // Desktop: eksport rysował rycinę, gdy jej środek minął linię 60 %
   // wysokości viewportu — odwzorowanie: rootMargin przycina dolne 40 %.
@@ -150,11 +152,15 @@ function armParallax(): void {
         paperTex.style.transform = "";
       }
     }
+    // NAJPIERW wszystkie odczyty, POTEM wszystkie zapisy (2026-12): przeplot
+    // „rect → transform → rect" wymuszał przeliczenie stylów przy KAŻDYM
+    // elemencie, w każdej klatce przewijania.
+    const moves: [HTMLElement, string][] = [];
     for (const el of rycs) {
       const r = el.getBoundingClientRect();
       if (!r.height || r.bottom < -120 || r.top > vh + 120) continue;
       const p = clamp((r.top + r.height / 2 - vc) / (vh / 2));
-      el.style.transform = `translateY(${(p * PLXR_MAX_PX).toFixed(1)}px)`;
+      moves.push([el, `translateY(${(p * PLXR_MAX_PX).toFixed(1)}px)`]);
     }
     for (const el of photos) {
       // Kadr (rodzic z maską) jest nieruchomy — pozycja liczona z niego,
@@ -164,8 +170,12 @@ function armParallax(): void {
       const f = frame.getBoundingClientRect();
       if (!f.height || f.bottom < -80 || f.top > vh + 80) continue;
       const p = clamp((f.top + f.height / 2 - vc) / ((vh + f.height) / 2));
-      el.style.transform = `translateY(${(p * (PLX_AMT / 2) * f.height).toFixed(1)}px)`;
+      moves.push([
+        el,
+        `translateY(${(p * (PLX_AMT / 2) * f.height).toFixed(1)}px)`,
+      ]);
     }
+    for (const [el, t] of moves) el.style.transform = t;
   };
   const schedule = () => {
     if (!raf) raf = requestAnimationFrame(paint);

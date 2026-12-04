@@ -14,7 +14,7 @@ import {
   CONTACT_PATH,
   EKIPA_PATH,
   HOME_PATH,
-  KOMPETENCJE_PATH,
+  OFERTA_PATH,
   OBSLUGA_PATH,
   POLICY_PATH,
   TRADYCJA_PATH,
@@ -72,11 +72,15 @@ test.describe("nawigacja desktop", () => {
   });
 
   test("dropdown O nas nawiguje na 2 podstrony", async ({ page }) => {
-    // prośba klienta (2026-11-04): w „O nas" zostały Ekipa i Tradycja —
-    // Kompetencje przeszły do rzędu głównego (patrz src/i18n/nav.ts)
+    // prośba klienta (2026-11-04): w „O nas" zostały Zespół (do 2026-12
+    // „Ekipa EHa") i Tradycja — Oferta (dawne Kompetencje) jest w rzędzie
+    // głównym (patrz src/i18n/nav.ts)
     await gotoReady(page);
     await page.locator("[data-dropdown-toggle]").click();
-    await expect(page.locator(".drop-link")).toHaveCount(2);
+    await expect(page.locator(".drop-link")).toHaveText([
+      "Zespół",
+      "Tradycja i ekologia",
+    ]);
     await page.locator(`.drop-link[href="${EKIPA_PATH}"]`).click();
     await expect(page).toHaveURL(/\/ekipa-eha\/?$/);
     await expect(page.locator("main h1")).toBeVisible();
@@ -87,26 +91,22 @@ test.describe("nawigacja desktop", () => {
     await expect(page).toHaveURL(/\/tradycja-i-ekologia\/?$/);
   });
 
-  test("Kompetencje w rzędzie głównym, Obsługi budowy brak w menu", async ({
+  test("Oferta w rzędzie głównym, Obsługi budowy brak w menu", async ({
     page,
   }) => {
     await gotoReady(page);
     const glowne = page.locator(".hdr-nav > a.nav-link");
-    await expect(glowne).toHaveText([
-      "Realizacje",
-      "Kompetencje i technologie",
-      "Kontakt",
-    ]);
+    await expect(glowne).toHaveText(["Realizacje", "Oferta", "Kontakt"]);
     await expect(
       page.locator(`.hdr-nav a[href="${OBSLUGA_PATH}"]`),
     ).toHaveCount(0);
     await glowne.nth(1).click();
-    await expect(page).toHaveURL(/\/kompetencje-i-technologie\/?$/);
+    await expect(page).toHaveURL(/\/oferta\/?$/);
     await expect(page.locator("main h1")).toBeVisible();
-    // na kompetencjach bieżąca jest pozycja z rzędu głównego
+    // na ofercie bieżąca jest pozycja z rzędu głównego
     await expect(
       page.locator('.hdr-nav .nav-link[aria-current="page"]'),
-    ).toHaveAttribute("href", KOMPETENCJE_PATH);
+    ).toHaveAttribute("href", OFERTA_PATH);
   });
 
   // ── wskaźnik bieżącej strony + czytelność submenu (sesja poprawek
@@ -135,11 +135,11 @@ test.describe("nawigacja desktop", () => {
         await expect(link).toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
       }
 
-      // /kompetencje-i-technologie/ — pasek kremowy nad ciemnym hero
-      // (design: obsluga-budowy.html → 1px solid currentColor; od zmiany
-      // menu 2026-11-04 obsługi nie ma w menu, więc ten sam ton sprawdzamy
-      // na kompetencjach). Kreska musi mieć kolor TEKSTU paska.
-      await gotoReady(page, KOMPETENCJE_PATH);
+      // /oferta/ — pasek kremowy nad ciemnym hero (design:
+      // obsluga-budowy.html → 1px solid currentColor; od zmiany menu
+      // 2026-11-04 obsługi nie ma w menu, więc ten sam ton sprawdzamy na
+      // Ofercie, dawnych Kompetencjach). Kreska musi mieć kolor TEKSTU paska.
+      await gotoReady(page, OFERTA_PATH);
       const aktD = page.locator('.hdr-nav .nav-link[aria-current="page"]');
       const kolory = await aktD.evaluate((el) => {
         const cs = getComputedStyle(el);
@@ -154,7 +154,7 @@ test.describe("nawigacja desktop", () => {
     }) => {
       // wariant kremowy ma w selektorze `:not([data-solid])`, więc
       // wygasa razem z tonem — bez osobnej reguły
-      await gotoReady(page, KOMPETENCJE_PATH);
+      await gotoReady(page, OFERTA_PATH);
       await ensureScrollRoom(page);
       await scrollPageTo(page, 1200);
       await expect(page.locator("[data-nav]")).toHaveAttribute(
@@ -465,22 +465,23 @@ test.describe("nawigacja mobile (bottom sheet)", () => {
     await expect(page.locator("main h1")).toBeVisible();
   });
 
-  test("pozycja Kompetencje w sheecie nawiguje na podstronę, Obsługi budowy brak", async ({
+  test("pozycja Oferta w sheecie nawiguje na podstronę, Obsługi budowy brak", async ({
     page,
   }) => {
     await gotoReady(page);
     await page.locator("[data-burger]").click();
     // prośba klienta (2026-11-04): akordeon „O nas" ma 2 podlinki,
-    // Kompetencje są pozycją główną, Obsługi budowy nie ma wcale
+    // Oferta (dawne Kompetencje) jest pozycją główną, Obsługi budowy nie
+    // ma wcale
     await expect(page.locator("#nav-sheet .m-sub-link")).toHaveCount(2);
     await expect(
-      page.locator(`#nav-sheet .m-sub-link[href="${KOMPETENCJE_PATH}"]`),
+      page.locator(`#nav-sheet .m-sub-link[href="${OFERTA_PATH}"]`),
     ).toHaveCount(0);
     await expect(
       page.locator(`#nav-sheet a[href="${OBSLUGA_PATH}"]`),
     ).toHaveCount(0);
-    await page.locator(`.m-link[href="${KOMPETENCJE_PATH}"]`).click();
-    await expect(page).toHaveURL(/\/kompetencje-i-technologie\/?$/);
+    await page.locator(`.m-link[href="${OFERTA_PATH}"]`).click();
+    await expect(page).toHaveURL(/\/oferta\/?$/);
     await expect(page.locator("main h1")).toBeVisible();
   });
 
@@ -518,20 +519,25 @@ test("logo w pasku prowadzi na stronę główną z podstrony", async ({ page }) 
 test("stopka: kolumny stron = lista menu, bez Obsługi budowy", async ({
   page,
 }) => {
-  // prośba klienta (2026-11-04): stopka idzie za menu — Kompetencje
-  // w kolumnie OFERTA/STRONY, Obsługi budowy brak (podstrona dalej żyje)
+  // prośba klienta (2026-11-04): stopka idzie za menu — Oferta (dawne
+  // Kompetencje) w kolumnie STRONY, Obsługi budowy brak (podstrona dalej
+  // żyje). Nagłówek kolumny desktop „OFERTA" → „STRONY" (2026-12), żeby
+  // nie dublował nazwy podstrony.
   await gotoReady(page);
   const kol = page.locator("footer .ft-cols .ft-gc");
   await expect(kol.nth(0).locator("a")).toHaveText([
-    "Ekipa EHa",
+    "Zespół",
     "Tradycja i ekologia",
     "Polityka prywatności",
   ]);
   await expect(kol.nth(1).locator("a")).toHaveText([
     "Realizacje",
-    "Kompetencje i technologie",
+    "Oferta",
     "Kontakt",
   ]);
+  await expect(page.locator("footer .ft-cols .ft-h").nth(1)).toHaveText(
+    "STRONY",
+  );
   await expect(page.locator(`footer a[href="${OBSLUGA_PATH}"]`)).toHaveCount(0);
 });
 
@@ -576,7 +582,7 @@ test.describe("tło w chwili ładowania = baza widoku", () => {
   for (const path of [
     HOME_PATH,
     EKIPA_PATH,
-    KOMPETENCJE_PATH,
+    OFERTA_PATH,
     TRADYCJA_PATH,
     WORK_INDEX_PATH,
     OBSLUGA_PATH,
