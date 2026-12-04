@@ -27,11 +27,21 @@ const qa = <T extends HTMLElement = HTMLElement>(s: string) =>
 // klatkę), a maska na przesuwanej warstwie to drogi wzorzec przemalowań
 // (D-Q1). animationcancel: freeze.css testów wizualnych anuluje bieg —
 // bez tej gałęzi rycina zostałaby w połowie zamaskowana na zrzutach.
+// Gałąź `animationName === "none"` (wołać PO nadaniu `.in`): gdy
+// freeze.css zdąży PRZED wejściem ryciny, animacja w ogóle nie startuje
+// i nie pada żadne zdarzenie — rycina zostawała w ZAMASKOWANYM stanie
+// startowym (baseline'y linux `work-index-top` na webkit od 4.3 do
+// 2026-12 utrwalały nienarysowany domek; ta sama luka co w home-motion,
+// lekcja 3 z 2026-09-12; content-motion ma tę gałąź od 4.4).
 function drop(el: HTMLElement, attr: string) {
   const done = () => {
     el.removeAttribute(attr);
     el.classList.remove("in");
   };
+  if (getComputedStyle(el).animationName === "none") {
+    done();
+    return;
+  }
   el.addEventListener("animationend", done, { once: true });
   el.addEventListener("animationcancel", done, { once: true });
 }
@@ -64,8 +74,8 @@ const rycIO = new IntersectionObserver(
       if (!e.isIntersecting) continue;
       const el = e.target as HTMLElement;
       rycIO.unobserve(el);
-      drop(el, "data-ryc");
       el.classList.add("in");
+      drop(el, "data-ryc");
     }
   },
   { threshold: 0.3 },

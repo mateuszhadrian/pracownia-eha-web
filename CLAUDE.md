@@ -2856,6 +2856,20 @@ max(--svh,550px)·0.5267 − 72px)` + tytuł `min(…, 7.8cqi)`
     — pasek mobile nie ma etykiet menu). Stąd regeneracja **`mode=all` dla całego
     `tests/visual`** (linux workflow → darwin `--update-snapshots=all`
     na końcu); zrzuty bez zmian przepisują się do identycznych bajtów.
+  - **Bot-commit linux ruszył 118 plików = 116 + 2 × `work-index-top`
+    (webkit SE/14)** — NIE intruzi, tylko spłata błędu: stare baseline'y
+    linux od 4.3 utrwalały NIENARYSOWANĄ rycinę domku w nagłówku
+    `/realizacje/` (jedno zwarte pole y 172–315 przy prawej krawędzi;
+    darwin i nowy linux — narysowana). Przyczyna = luka z lekcji 3
+    (2026-09-12) w `work-motion.ts`: `drop()` bez gałęzi
+    `animationName === "none"` i wołane PRZED `.in` — gdy freeze.css
+    zdąży przed wejściem ryciny, animacja nie startuje i maska zostaje
+    w stanie startowym. Poprawka przeniesiona (odtworzone: bez niej
+    rycina zamaskowana w obu kolejnościach wstrzyknięcia freeze.css na
+    trzech profilach, z nią zawsze narysowana); renderu poza tym wyścigiem
+    nie zmienia, więc workflow linux nie wymagał powtórki. Po tej sesji
+    wszystkie trzy moduły ruchu z `drop()` mają tę gałąź
+    (`tradycja-motion` jej nie potrzebuje — przejścia CSS).
 
 ## Dokumentacja
 
