@@ -2875,6 +2875,12 @@ max(--svh,550px)·0.5267 − 72px)` + tytuł `min(…, 7.8cqi)`
     `kompetencje-full` webkit-iphone-14 czerwony w pełnym przebiegu
     (4506 px), zielony 3× w izolacji ⇒ flake (klasa
     `kompetencje-full-open` 14); dopisz do listy znanych.
+  - CI na komplecie: 141/142 — `ekipa-top` webkit-iphone-se (182 px,
+    obie próby): bot ZNÓW wyrenderował go ze SCHOWANĄ ryciną domów
+    (pole y 454–555 przy prawej krawędzi), a CI i darwin — narysowaną.
+    Zgodnie z zasadą znanego intruza baseline linux = bajty ACTUALA CI
+    (run 47288860900, artefakt `playwright-report`). Zagadka workflow
+    baseline'ów dalej otwarta mimo gałęzi `animationName` w content-motion.
 
 ## Dokumentacja
 
